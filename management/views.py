@@ -585,8 +585,11 @@ def view_institutions(request):
     institutions = Institution.objects.filter(
         Q(city__in=related_cities)
     ).select_related('city').distinct()
+
+    institution_filter = InstitutionFilter(request.GET, queryset=institutions)
+    institution_filter.filters['city'].queryset = related_cities
     
-    return render(request, 'manager/view_institutions.html', {'institutions': institutions})
+    return render(request, 'manager/view_institutions.html', {'institutions': institution_filter.qs, 'filter': institution_filter})
 
 @login_required
 @role_required(allowed_roles=UserRole.MANAGER)

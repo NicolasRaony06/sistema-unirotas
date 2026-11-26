@@ -15,6 +15,11 @@
             <span class="badge-count">{{institutions.count}} registros</span>
             <a href="{% url "management:register_institution" %}" class="register-button">+ Nova Instituição</a>
         </div>
+        <form method="get">
+            {{ filter.form.as_div }}
+            <button type="submit">Filtrar</button>
+            <a href="{% url "management:view_institutions" %}">Limpar filtros</a>
+        </form>
         {% for institution in institutions %}
             <div class="dashboard-card">
                 <span class="dashboard-card-icon">

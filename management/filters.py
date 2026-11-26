@@ -1,13 +1,26 @@
 import django_filters
-from .models import Bus, BusStop, Municipio
+from .models import Bus, BusStop, Municipio, Institution
 from authentication.models import User, UserRole
 
-class CityFilter(django_filters.FilterSet):
-    STATUS_CHOICES = (
-        (True, 'Ofertado'),
-        (False, 'Inofertado')
+ACTIVE_STATUS_CHOICES = (
+    (True, 'Ativo'),
+    (False, 'Inativo')
+)
+
+CITY_STATUS_CHOICES = (
+    (True, 'Ofertado'),
+    (False, 'Não ofertado')
+)
+
+class BaseNameActiveFilter(django_filters.FilterSet):
+    name = django_filters.CharFilter(lookup_expr='icontains', label='Nome')
+    is_active = django_filters.ChoiceFilter(
+        choices = ACTIVE_STATUS_CHOICES,
+        label='Status',
+        empty_label ='Todos'
     )
 
+class CityFilter(django_filters.FilterSet):
     name = django_filters.CharFilter(
         field_name='nome',
         lookup_expr='icontains',
@@ -20,7 +33,7 @@ class CityFilter(django_filters.FilterSet):
     )
     oferted_by_system = django_filters.ChoiceFilter(
         field_name='ofertado_pelo_sistema',
-        choices = STATUS_CHOICES,
+        choices = CITY_STATUS_CHOICES,
         label='Ofertado pelo sistema',
         empty_label = 'Todos'
     )
@@ -40,19 +53,8 @@ class CityFilter(django_filters.FilterSet):
         if not user or user.role != UserRole.ADMIN:
             self.filters.pop('manager', None)
 
-class BusFilter(django_filters.FilterSet):
-    STATUS_CHOICES = (
-        (True, 'Ativo'),
-        (False, 'Inativo')
-    )
-
-    name = django_filters.CharFilter(lookup_expr='icontains', label='Nome')
+class BusFilter(BaseNameActiveFilter, django_filters.FilterSet):
     license_plate = django_filters.CharFilter(lookup_expr='icontains', label='Placa')
-    is_active = django_filters.ChoiceFilter(
-        choices = STATUS_CHOICES,
-        label='Status',
-        empty_label ='Todos'
-    )
     min_capacity = django_filters.NumberFilter(
         field_name='capacity',
         lookup_expr='gte',
@@ -63,18 +65,7 @@ class BusFilter(django_filters.FilterSet):
         model = Bus
         fields = []
 
-class BusStopFilter(django_filters.FilterSet):
-    STATUS_CHOICES = (
-        (True, 'Ativo'),
-        (False, 'Inativo')
-    )
-
-    name = django_filters.CharFilter(lookup_expr='icontains', label="Nome")
-    is_active = django_filters.ChoiceFilter(
-        choices = STATUS_CHOICES,
-        label='Status',
-        empty_label ='Todos'
-    )
+class BusStopFilter(BaseNameActiveFilter, django_filters.FilterSet):
     city = django_filters.ModelChoiceFilter(
         queryset=Municipio.objects.none(),
         label='Município',
@@ -83,4 +74,15 @@ class BusStopFilter(django_filters.FilterSet):
 
     class Meta:
         model = BusStop
+        fields = []
+
+class InstitutionFilter(BaseNameActiveFilter, django_filters.FilterSet):
+    city = django_filters.ModelChoiceFilter(
+        queryset=Municipio.objects.none(),
+        label="Município",
+        empty_label = "Todos"
+    )
+
+    class Meta:
+        model = Institution
         fields = []
