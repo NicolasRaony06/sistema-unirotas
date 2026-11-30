@@ -87,7 +87,7 @@ class InstitutionFilter(BaseNameActiveFilter, django_filters.FilterSet):
         model = Institution
         fields = []
 
-class DriverFilter(django_filters.FilterSet):
+class PersonnelFilter(django_filters.FilterSet):
     name = django_filters.CharFilter(
         field_name='user__full_name',
         lookup_expr='icontains', 
@@ -104,7 +104,17 @@ class DriverFilter(django_filters.FilterSet):
         lookup_expr='icontains',
         label='Email'
     )
+    city = django_filters.ModelChoiceFilter(
+        queryset=Municipio.objects.all(),
+        label='Município',
+        empty_label ='Todos'
+    )
 
     class Meta:
         model = PersonelProfile
         fields = []
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not user or user.role != UserRole.ADMIN:
+            self.filters.pop('city', None)

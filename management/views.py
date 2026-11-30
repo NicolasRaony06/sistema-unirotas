@@ -36,11 +36,13 @@ def home(request):
 @login_required
 @role_required(allowed_roles=UserRole.ADMIN)
 def gestores(request):
+    gestores = PersonelProfile.objects.filter(user__role=UserRole.MANAGER).select_related('user')
+    manager_filter = PersonnelFilter(request.GET, queryset=gestores, user=request.user)
 
     context = {
-    'gestores': User.objects.filter(role=UserRole.MANAGER),
+    'gestores': manager_filter.qs,
+    'filter': manager_filter,
     'gestores_inativos': User.objects.filter(role = UserRole.MANAGER,is_active=False).count(),
-    'total_gestores' :User.objects.filter(role=UserRole.MANAGER).count(),
     }
 
     return render(request,'admin/gestores.html',context)
@@ -241,7 +243,7 @@ def view_drivers(request):
         city=request.user.personel_profile.city
     )
 
-    driver_filter = DriverFilter(request.GET, queryset=drivers)
+    driver_filter = PersonnelFilter(request.GET, queryset=drivers)
 
     qrcode_link = request.session.pop("qrcode_link", None)
     qrcode_img = generate_qrcode(qrcode_link) if qrcode_link else None

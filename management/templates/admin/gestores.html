@@ -17,6 +17,11 @@
             <span class="badge-count">{{gestores.count}} registros</span>
             <a href="#" class="register-button">+ Novo Gestor</a>
         </div>
+        <form method="get">
+            {{ filter.form.as_p }}
+            <button type="submit">Filtrar</button>
+            <a href="{% url 'management:gestores' %}">Limpar filtros</a>
+        </form>
         <div class="dashboard-table">
             <table>
                 <thead>
@@ -30,12 +35,12 @@
                 <tbody>
                     {% for gestor in gestores %}
                         <tr>
-                            <td>{{gestor.full_name}}</td>
+                            <td>{{gestor.user.full_name}}</td>
                             <td>
-                                {{gestor.email}}{% if gestor.telefone %} · {{ gestor.telefone }}{% endif %}
+                                {{gestor.user.email}}{% if gestor.user.telefone %} · {{ gestor.user.telefone }}{% endif %}
                             </td>
                             <td>
-                                {% if gestor.is_active %}
+                                {% if gestor.user.is_active %}
                                     <span class="badge-status active">Ativo</span>
                                 {% else %}
                                     <span class="badge-status inactive">Inativo</span>
@@ -50,8 +55,8 @@
                                             <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
                                         </svg>
                                     </a>
-                                    {% if gestor.is_active == False %}
-                                        <form action="{% url 'management:active-manager' gestor.id  %}" method="post">
+                                    {% if gestor.user.is_active == False %}
+                                        <form action="{% url 'management:active-manager' gestor.user_id  %}" method="post">
                                             {% csrf_token %}
                                             <button type="submit" aria-label="Pausar">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
@@ -66,7 +71,7 @@
                                             </button>
                                         </form>
                                     {% else %}
-                                        <form action="{% url 'management:deactive-manager' gestor.id    %}" method="post">
+                                        <form action="{% url 'management:deactive-manager' gestor.user_id    %}" method="post">
                                             {% csrf_token %}
                                             <button type="submit" aria-label="Pausar">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -80,7 +85,11 @@
                             </td>
                         </tr>
                     {% empty %}
-                        <p class="dashboard-message">Nenhum gestor cadastrado</p>
+                        {% if request.GET %}
+                            <p class="dashboard-message">Nenhum gestor encontrado para os filtros informados.</p>
+                        {% else %}
+                            <p class="dashboard-message">Nenhum gestor cadastrado</p>
+                        {% endif %}
                     {% endfor %}
                 </tbody>
             </table>
