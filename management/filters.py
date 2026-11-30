@@ -1,6 +1,6 @@
 import django_filters
 from .models import Bus, BusStop, Municipio, Institution
-from authentication.models import User, UserRole
+from authentication.models import User, UserRole, PersonelProfile
 
 ACTIVE_STATUS_CHOICES = (
     (True, 'Ativo'),
@@ -85,4 +85,26 @@ class InstitutionFilter(BaseNameActiveFilter, django_filters.FilterSet):
 
     class Meta:
         model = Institution
+        fields = []
+
+class DriverFilter(django_filters.FilterSet):
+    name = django_filters.CharFilter(
+        field_name='user__full_name',
+        lookup_expr='icontains', 
+        label='Nome'
+    )
+    is_active = django_filters.ChoiceFilter(
+        field_name='user__is_active',
+        choices = ACTIVE_STATUS_CHOICES,
+        label='Status',
+        empty_label ='Todos'
+    )
+    email = django_filters.CharFilter(
+        field_name='user__email',
+        lookup_expr='icontains',
+        label='Email'
+    )
+
+    class Meta:
+        model = PersonelProfile
         fields = []

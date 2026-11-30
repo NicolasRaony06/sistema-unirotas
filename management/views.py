@@ -241,11 +241,14 @@ def view_drivers(request):
         city=request.user.personel_profile.city
     )
 
+    driver_filter = DriverFilter(request.GET, queryset=drivers)
+
     qrcode_link = request.session.pop("qrcode_link", None)
     qrcode_img = generate_qrcode(qrcode_link) if qrcode_link else None
 
     context = {
-        'drivers': drivers,
+        'drivers': driver_filter.qs,
+        'filter': driver_filter,
         'qrcode_img': qrcode_img,
         'qrcode_link': qrcode_link
     }
