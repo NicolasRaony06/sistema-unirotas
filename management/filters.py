@@ -1,5 +1,5 @@
 import django_filters
-from .models import Bus, BusStop, Municipio, Institution
+from .models import Bus, BusStop, Municipio, Institution, Linha
 from authentication.models import User, UserRole, PersonelProfile
 
 ACTIVE_STATUS_CHOICES = (
@@ -118,3 +118,26 @@ class PersonnelFilter(django_filters.FilterSet):
         super().__init__(*args, **kwargs)
         if not user or user.role != UserRole.ADMIN:
             self.filters.pop('city', None)
+
+class LineFilter(django_filters.FilterSet):
+    name = django_filters.CharFilter(field_name='nome', lookup_expr='icontains', label='Nome')
+    is_active = django_filters.ChoiceFilter(
+        choices = ACTIVE_STATUS_CHOICES,
+        label='Status',
+        empty_label ='Todos'
+    )
+    city = django_filters.ModelChoiceFilter(
+        queryset=Municipio.objects.none(),
+        label='Município',
+        empty_label='Todos'
+    )
+    driver = django_filters.ModelChoiceFilter(
+        field_name='motorista',
+        queryset=User.objects.filter(role=UserRole.DRIVER),
+        label='Motorista',
+        empty_label='Todos'
+    )
+
+    class Meta:
+        model = Linha
+        fields = []
