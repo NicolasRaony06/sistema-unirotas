@@ -775,13 +775,21 @@ def criar_linha(request):
 @login_required
 @role_required(allowed_roles=UserRole.MANAGER)
 def linhas(request):
+    related_cities = request.user.personel_profile.city.municipios_relacionados.values_list(
+        'id',
+        flat=True
+    )
+    lines = Linha.objects.filter(city__in=related_cities).select_related('motorista')
+    line_filter = LineFilter(request.GET, queryset=lines)
+
+    line_filter.filters['city'].queryset = Municipio.objects.filter(id__in=related_cities)
+
     context = {
-        'linhas': Linha.objects.all(),
-
+        'linhas': line_filter.qs,
+        'filter': line_filter
     }
+
     return render(request,'manager/linhas.html',context)
-
-
 
 @login_required
 @role_required(allowed_roles=UserRole.MANAGER)
