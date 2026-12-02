@@ -907,6 +907,12 @@ main{
   outline: none;
 }
 
+.filter-group select {
+    height: fit-content;
+    min-height: 40px;
+    max-height: 65px;
+}
+
 .filter-group input::placeholder {
   color: #94a3b8;
 }
