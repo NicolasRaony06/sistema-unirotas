@@ -124,7 +124,7 @@ class PersonnelFilter(BaseUserFilter, django_filters.FilterSet):
 class StudentFilter(BaseUserFilter, django_filters.FilterSet):
     institution = django_filters.ModelChoiceFilter(
         queryset=Institution.objects.none(),
-        label="Instituições",
+        label="Instituição",
         empty_label="Todas"
     )
 
