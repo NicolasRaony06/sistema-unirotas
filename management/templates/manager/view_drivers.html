@@ -9,91 +9,89 @@
 {% endblock header %}
 
 {% block main_content %}
-    <section class="dashboard">
-        <div class="dashboard-header">
-            <h3>Lista de Motoristas</h3>
-            <span class="badge-count">{{drivers.count}} registros</span>
-            <a href="{% url "management:invite_driver" %}" class="register-button">+ Novo Motorista</a>
-        </div>
-        <form method="get">
-            {{ filter.form.as_p }}
-            <button type="submit">Filtrar</button>
-            <a href="{% url 'management:view_drivers' %}">Limpar filtros</a>
-        </form>
-        {% for driver in drivers %}
-            <div class="dashboard-card">
-                <span class="dashboard-card-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
-                        <path fill="currentColor" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4s-4 1.79-4 4s1.79 4 4 4m0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4" />
-                    </svg>
-                </span>
-                <div class="dashboard-card-info">
-                    <div>
-                        <p>{{driver.user.personel_profile.city}}</p>
-                        {% if driver.user.is_active %}
-                            <span class="badge-status active">Ativo</span>
-                        {% else %}
-                            <span class="badge-status inactive">Inativo</span>
-                        {% endif %}
+    <div class="dashboards">
+        <section class="dashboard">
+            <div class="dashboard-header">
+                <h3>Lista de Motoristas</h3>
+                <span class="badge-count">{{drivers.count}} registros</span>
+                <a href="{% url "management:invite_driver" %}" class="register-button">+ Novo Motorista</a>
+            </div>
+            {% for driver in drivers %}
+                <div class="dashboard-card">
+                    <span class="dashboard-card-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4s-4 1.79-4 4s1.79 4 4 4m0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4" />
+                        </svg>
+                    </span>
+                    <div class="dashboard-card-info">
+                        <div>
+                            <p>{{driver.user.personel_profile.city}}</p>
+                            {% if driver.user.is_active %}
+                                <span class="badge-status active">Ativo</span>
+                            {% else %}
+                                <span class="badge-status inactive">Inativo</span>
+                            {% endif %}
+                        </div>
+                        <h4>{{driver.user.full_name}}</h4>
+                        <p class="subinfo">Contato: {{driver.user.email}}</p>
                     </div>
-                    <h4>{{driver.user.full_name}}</h4>
-                    <p class="subinfo">Contato: {{driver.user.email}}</p>
-                </div>
-                <div class="dashboard-card-actions">
-                    {% if driver.user.is_active == False %}
-                        <form action="{% url 'management:activate_driver' driver.id %}" method="post">
-                            {% csrf_token %}
-                            <button type="submit" aria-label="Ativar">
+                    <div class="dashboard-card-actions">
+                        {% if driver.user.is_active == False %}
+                            <form action="{% url 'management:activate_driver' driver.id %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" aria-label="Ativar">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                                        <path d="M0 0h24v24H0z" fill="none" />
+                                        <path fill="currentColor" stroke="currentColor" stroke-linecap="round"
+                                            stroke-linejoin="round" stroke-width="2"
+                                            d="M13 15l-5 3l0 -12l5 3l0 0M13 9l5 3l0 0l-5 3l0 0">
+                                            <animate fill="freeze" attributeName="d" dur="0.6s" keyTimes="0;0.33;1"
+                                                values="M9 18l-2 0l0 -12l2 0l0 12M15 6l2 0l0 12l-2 0l0 -12;M13 15l-5 3l0 -12l5 3l0 6M13 9l5 3l0 0l-5 3l0 -6;M13 15l-5 3l0 -12l5 3l0 0M13 9l5 3l0 0l-5 3l0 0" />
+                                        </path>
+                                    </svg>
+                                </button>
+                            </form>
+                        {% else %}
+                            <form action="{% url 'management:deactivate_driver' driver.id %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" aria-label="Pausar">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="6" y="4" width="4" height="16" />
+                                        <rect x="14" y="4" width="4" height="16" />
+                                    </svg>
+                                </button>
+                            </form>
+                            <button type="button" aria-label="Remover" id="formDeleteBtn">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
                                     <path d="M0 0h24v24H0z" fill="none" />
-                                    <path fill="currentColor" stroke="currentColor" stroke-linecap="round"
-                                        stroke-linejoin="round" stroke-width="2"
-                                        d="M13 15l-5 3l0 -12l5 3l0 0M13 9l5 3l0 0l-5 3l0 0">
-                                        <animate fill="freeze" attributeName="d" dur="0.6s" keyTimes="0;0.33;1"
-                                            values="M9 18l-2 0l0 -12l2 0l0 12M15 6l2 0l0 12l-2 0l0 -12;M13 15l-5 3l0 -12l5 3l0 6M13 9l5 3l0 0l-5 3l0 -6;M13 15l-5 3l0 -12l5 3l0 0M13 9l5 3l0 0l-5 3l0 0" />
-                                    </path>
+                                    <path fill="currentColor"
+                                        d="M6 7H5v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7zm10.618-3L15 2H9L7.382 4H3v2h18V4z" />
                                 </svg>
                             </button>
-                        </form>
-                    {% else %}
-                        <form action="{% url 'management:deactivate_driver' driver.id %}" method="post">
-                            {% csrf_token %}
-                            <button type="submit" aria-label="Pausar">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <rect x="6" y="4" width="4" height="16" />
-                                    <rect x="14" y="4" width="4" height="16" />
-                                </svg>
-                            </button>
-                        </form>
-                        <button type="button" aria-label="Remover" id="formDeleteBtn">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
-                                <path d="M0 0h24v24H0z" fill="none" />
-                                <path fill="currentColor"
-                                    d="M6 7H5v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7zm10.618-3L15 2H9L7.382 4H3v2h18V4z" />
-                            </svg>
-                        </button>
-                        <dialog class="form-popup" id="formPopup">
-                            <div class="form-popup-content">
-                                <h2>Confirmar exlusão</h2>
-                                <p>Você tem certeza que deseja excluir?</p>
-                                <form action="{% url "management:delete_driver" driver.user.id %}" method="post">
-                                    {% csrf_token %}
-                                    <button type="button" id="cancel">Cancelar</button>
-                                    <button type="submit" id="confirm">Confirmar</button>
-                                </form>
-                            </div> 
-                        </dialog>
-                    {% endif %}
+                            <dialog class="form-popup" id="formPopup">
+                                <div class="form-popup-content">
+                                    <h2>Confirmar exlusão</h2>
+                                    <p>Você tem certeza que deseja excluir?</p>
+                                    <form action="{% url "management:delete_driver" driver.user.id %}" method="post">
+                                        {% csrf_token %}
+                                        <button type="button" id="cancel">Cancelar</button>
+                                        <button type="submit" id="confirm">Confirmar</button>
+                                    </form>
+                                </div>
+                            </dialog>
+                        {% endif %}
+                    </div>
                 </div>
-            </div>
-        {% empty %}
-            {% if request.GET %}
-                <p class="dashboard-message">Nenhum motorista encontrado para os filtros informados.</p>
-            {% else %}
-                <p class="dashboard-message">Nenhum motorista cadastrado</p>
-            {% endif %}
-        {% endfor %}
-    </section>
+            {% empty %}
+                {% if request.GET %}
+                    <p class="dashboard-message">Nenhum motorista encontrado para os filtros informados.</p>
+                {% else %}
+                    <p class="dashboard-message">Nenhum motorista cadastrado</p>
+                {% endif %}
+            {% endfor %}
+        </section>
+        {% include "partials/_filter.html" %}
+    </div>
     {% if qrcode_link %}
         {% include "partials/_qrcode_popup.html" %}
     {% endif %}
