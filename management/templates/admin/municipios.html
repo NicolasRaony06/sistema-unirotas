@@ -56,7 +56,6 @@
                             action="{% url 'management:retirar-municipio' municipio.id %}" method="post">
                             {% csrf_token %}
                             <button type="button" aria-label="Remover" onclick="abrirModal(
-                                    '#',
                                     'Remover município?',
                                     'Tem certeza de que deseja remover {{ municipio.nome|escapejs }}? Essa ação não poderá ser desfeita.',
                                     'Remover',

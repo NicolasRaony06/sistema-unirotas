@@ -212,7 +212,10 @@ class AssociateCityManager(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        managers = User.objects.filter(municipio=None, role=UserRole.MANAGER).values_list('id', 'email')
+        managers = User.objects.filter(
+            personel_profile__municipio__isnull=True,
+            role=UserRole.MANAGER,
+        ).values_list('id', 'email')
         cities = Municipio.objects.filter(ofertado_pelo_sistema=False, gestor=None).values_list('id', 'nome')
 
         self.fields['manager'].choices = [('', 'Selecionar Gestor')] + list(managers)

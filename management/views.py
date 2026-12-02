@@ -129,7 +129,7 @@ def adicionar_municipio(request):
                 municipio.ofertado_pelo_sistema = False
                 municipio.save()
 
-                municipio_gestor = Municipio.objects.filter(gestor=request.user).first()
+                municipio_gestor = Municipio.objects.filter(gestor=request.user.personel_profile).first()
                 municipio_gestor.municipios_relacionados.add(municipio)
                 messages.success(request, "Município cadastrado com sucesso.")    
                 return redirect('management:localizacoes')
@@ -154,7 +154,7 @@ def associar_gestor(request):
                 User,
                 id=form.cleaned_data['manager']
             )
-            city.gestor = manager
+            city.gestor = manager.personel_profile
             city.ofertado_pelo_sistema = True
             manager.personel_profile.city = city
 
@@ -206,7 +206,7 @@ def desabilitar_mun(request,id):
 @role_required(allowed_roles=UserRole.MANAGER)
 def localizacoes(request):
    
-    municipio_base = Municipio.objects.filter(gestor=request.user).first()
+    municipio_base = Municipio.objects.filter(gestor=request.user.personel_profile).first()
 
     if not municipio_base:
         return render(request, 'manager/localizacoes.html', {
@@ -712,7 +712,7 @@ def edit_institution(request, id):
 def retirar_municipio(request, id):
     if request.method == 'POST':
         if request.user.role == UserRole.MANAGER:
-            municipio_pai = Municipio.objects.filter(gestor=request.user).first()
+            municipio_pai = Municipio.objects.filter(gestor=request.user.personel_profile).first()
             municipio_listado = Municipio.objects.filter(id=id).first()
             municipio_pai.municipios_relacionados.remove(municipio_listado)
         else:
@@ -893,7 +893,7 @@ def invite_manager(request):
 @role_required(UserRole.ADMIN)
 def edit_manager(request, manager_id):
     manager = get_object_or_404(PersonelProfile, pk=manager_id, user__role=UserRole.MANAGER)
-    old_city = Municipio.objects.filter(gestor=manager.user).first()
+    old_city = Municipio.objects.filter(gestor=manager).first()
 
     if request.method == "POST":
         form = EditManager(request.POST, instance=manager)
@@ -904,7 +904,7 @@ def edit_manager(request, manager_id):
                     old_city.gestor = None
                     old_city.save()
                 if new_city:
-                    new_city.gestor = manager.user
+                    new_city.gestor = manager
                     new_city.save()
                 form.save()
             return redirect("management:gestores")
@@ -929,6 +929,12 @@ def detail_manager(request,manager_id):
         form2 = EditManager(instance=manager)
 
     return render(request,"admin/detail_manager.html",{'form':form,'form2':form2,'manager':manager})
+
+@login_required()
+@role_required(UserRole.STUDENT)
+def detail_student(request,student_id):
+    ...
+
 
 @login_required()
 @role_required(allowed_roles=[UserRole.ADMIN, UserRole.MANAGER])
