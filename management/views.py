@@ -548,12 +548,16 @@ def invite_student(request):
 @role_required(allowed_roles=UserRole.MANAGER)
 def view_students(request):
     students = StudentProfile.objects.filter(city=request.user.personel_profile.city)
+    student_filter = StudentFilter(request.GET, queryset=students)
+
+    student_filter.filters['institution'].queryset = Institution.objects.filter(city__in=request.user.personel_profile.city.municipios_relacionados.all())
 
     qrcode_link = request.session.pop("qrcode_link", None)
     qrcode_img = generate_qrcode(qrcode_link) if qrcode_link else None
 
     context = {
-            'students': students,
+            'students': student_filter.qs,
+            'filter': student_filter,
             'qrcode_img': qrcode_img,
             'qrcode_link': qrcode_link
         }

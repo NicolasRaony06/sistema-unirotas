@@ -11,88 +11,86 @@
 {% block main_content %}
     {% include "partials/_metrics.html" %}
     
-    <section class="dashboard">
-        <div class="dashboard-header">
-            <h3>Lista de Gestores</h3>
-            <span class="badge-count">{{gestores.count}} registros</span>
-            <a href="#" class="register-button">+ Novo Gestor</a>
-        </div>
-        <form method="get">
-            {{ filter.form.as_p }}
-            <button type="submit">Filtrar</button>
-            <a href="{% url 'management:gestores' %}">Limpar filtros</a>
-        </form>
-        <div class="dashboard-table">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Gestor</th>
-                        <th>Contato</th>
-                        <th>Status</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for gestor in gestores %}
+    <div class="dashboards">
+        <section class="dashboard">
+            <div class="dashboard-header">
+                <h3>Lista de Gestores</h3>
+                <span class="badge-count">{{gestores.count}} registros</span>
+                <a href="#" class="register-button">+ Novo Gestor</a>
+            </div>
+            <div class="dashboard-table">
+                <table>
+                    <thead>
                         <tr>
-                            <td>{{gestor.user.full_name}}</td>
-                            <td>
-                                {{gestor.user.email}}{% if gestor.user.telefone %} · {{ gestor.user.telefone }}{% endif %}
-                            </td>
-                            <td>
-                                {% if gestor.user.is_active %}
-                                    <span class="badge-status active">Ativo</span>
-                                {% else %}
-                                    <span class="badge-status inactive">Inativo</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                <div class="dashboard-table-actions">
-                                    <a href="#">Ver mais</a>
-                                    <a href="#">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M12 20h9" />
-                                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                                        </svg>
-                                    </a>
-                                    {% if gestor.user.is_active == False %}
-                                        <form action="{% url 'management:active-manager' gestor.user_id  %}" method="post">
-                                            {% csrf_token %}
-                                            <button type="submit" aria-label="Pausar">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
-                                                    <path d="M0 0h24v24H0z" fill="none" />
-                                                    <path fill="currentColor" stroke="currentColor" stroke-linecap="round"
-                                                        stroke-linejoin="round" stroke-width="2"
-                                                        d="M13 15l-5 3l0 -12l5 3l0 0M13 9l5 3l0 0l-5 3l0 0">
-                                                        <animate fill="freeze" attributeName="d" dur="0.6s" keyTimes="0;0.33;1"
-                                                            values="M9 18l-2 0l0 -12l2 0l0 12M15 6l2 0l0 12l-2 0l0 -12;M13 15l-5 3l0 -12l5 3l0 6M13 9l5 3l0 0l-5 3l0 -6;M13 15l-5 3l0 -12l5 3l0 0M13 9l5 3l0 0l-5 3l0 0" />
-                                                    </path>
-                                                </svg>
-                                            </button>
-                                        </form>
-                                    {% else %}
-                                        <form action="{% url 'management:deactive-manager' gestor.user_id    %}" method="post">
-                                            {% csrf_token %}
-                                            <button type="submit" aria-label="Pausar">
-                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                    <rect x="6" y="4" width="4" height="16" />
-                                                    <rect x="14" y="4" width="4" height="16" />
-                                                </svg>
-                                            </button>
-                                        </form>
-                                    {% endif %}
-                                </div>
-                            </td>
+                            <th>Gestor</th>
+                            <th>Contato</th>
+                            <th>Status</th>
+                            <th>Ações</th>
                         </tr>
-                    {% empty %}
-                        {% if request.GET %}
-                            <p class="dashboard-message">Nenhum gestor encontrado para os filtros informados.</p>
-                        {% else %}
-                            <p class="dashboard-message">Nenhum gestor cadastrado</p>
-                        {% endif %}
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </section>
+                    </thead>
+                    <tbody>
+                        {% for gestor in gestores %}
+                            <tr>
+                                <td>{{gestor.user.full_name}}</td>
+                                <td>
+                                    {{gestor.user.email}}{% if gestor.user.telefone %} · {{ gestor.user.telefone }}{% endif %}
+                                </td>
+                                <td>
+                                    {% if gestor.user.is_active %}
+                                        <span class="badge-status active">Ativo</span>
+                                    {% else %}
+                                        <span class="badge-status inactive">Inativo</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="dashboard-table-actions">
+                                        <a href="#">Ver mais</a>
+                                        <a href="#">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M12 20h9" />
+                                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                                            </svg>
+                                        </a>
+                                        {% if gestor.user.is_active == False %}
+                                            <form action="{% url 'management:active-manager' gestor.user_id  %}" method="post">
+                                                {% csrf_token %}
+                                                <button type="submit" aria-label="Pausar">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                                                        <path d="M0 0h24v24H0z" fill="none" />
+                                                        <path fill="currentColor" stroke="currentColor" stroke-linecap="round"
+                                                            stroke-linejoin="round" stroke-width="2"
+                                                            d="M13 15l-5 3l0 -12l5 3l0 0M13 9l5 3l0 0l-5 3l0 0">
+                                                            <animate fill="freeze" attributeName="d" dur="0.6s" keyTimes="0;0.33;1"
+                                                                values="M9 18l-2 0l0 -12l2 0l0 12M15 6l2 0l0 12l-2 0l0 -12;M13 15l-5 3l0 -12l5 3l0 6M13 9l5 3l0 0l-5 3l0 -6;M13 15l-5 3l0 -12l5 3l0 0M13 9l5 3l0 0l-5 3l0 0" />
+                                                        </path>
+                                                    </svg>
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <form action="{% url 'management:deactive-manager' gestor.user_id    %}" method="post">
+                                                {% csrf_token %}
+                                                <button type="submit" aria-label="Pausar">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <rect x="6" y="4" width="4" height="16" />
+                                                        <rect x="14" y="4" width="4" height="16" />
+                                                    </svg>
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            {% if request.GET %}
+                                <p class="dashboard-message">Nenhum gestor encontrado para os filtros informados.</p>
+                            {% else %}
+                                <p class="dashboard-message">Nenhum gestor cadastrado</p>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% include "partials/_filter.html" %}
+    </div>
 {% endblock main_content %}

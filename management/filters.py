@@ -1,6 +1,6 @@
 import django_filters
 from .models import Bus, BusStop, Municipio, Institution, Linha
-from authentication.models import User, UserRole, PersonelProfile
+from authentication.models import User, UserRole, PersonelProfile, StudentProfile
 
 ACTIVE_STATUS_CHOICES = (
     (True, 'Ativo'),
@@ -87,7 +87,7 @@ class InstitutionFilter(BaseNameActiveFilter, django_filters.FilterSet):
         model = Institution
         fields = []
 
-class PersonnelFilter(django_filters.FilterSet):
+class BaseUserFilter(django_filters.FilterSet):
     name = django_filters.CharFilter(
         field_name='user__full_name',
         lookup_expr='icontains', 
@@ -104,6 +104,8 @@ class PersonnelFilter(django_filters.FilterSet):
         lookup_expr='icontains',
         label='Email'
     )
+
+class PersonnelFilter(BaseUserFilter, django_filters.FilterSet):
     city = django_filters.ModelChoiceFilter(
         queryset=Municipio.objects.all(),
         label='Município',
@@ -118,6 +120,17 @@ class PersonnelFilter(django_filters.FilterSet):
         super().__init__(*args, **kwargs)
         if not user or user.role != UserRole.ADMIN:
             self.filters.pop('city', None)
+
+class StudentFilter(BaseUserFilter, django_filters.FilterSet):
+    institution = django_filters.ModelChoiceFilter(
+        queryset=Institution.objects.none(),
+        label="Instituições",
+        empty_label="Todas"
+    )
+
+    class Meta:
+        model = StudentProfile
+        fields = []
 
 class LineFilter(django_filters.FilterSet):
     name = django_filters.CharFilter(field_name='nome', lookup_expr='icontains', label='Nome')
@@ -141,3 +154,4 @@ class LineFilter(django_filters.FilterSet):
     class Meta:
         model = Linha
         fields = []
+
