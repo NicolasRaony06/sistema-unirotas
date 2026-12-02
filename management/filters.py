@@ -146,9 +146,15 @@ class LineFilter(django_filters.FilterSet):
     )
     driver = django_filters.ModelChoiceFilter(
         field_name='motorista',
-        queryset=User.objects.filter(role=UserRole.DRIVER),
+        queryset=User.objects.none(),
         label='Motorista',
         empty_label='Todos'
+    )
+    oferted_institutions = django_filters.ModelMultipleChoiceFilter(
+        field_name='instituicoes_ofertadas',
+        queryset=Institution.objects.none(),
+        label='Instituições Ofertadas',
+        conjoined=True
     )
 
     class Meta:
