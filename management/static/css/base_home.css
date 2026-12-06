@@ -979,3 +979,10 @@ main{
   color: #0f172a;
   border-color: #cbd5e1;
 }
+
+#id_offered_institutions {
+    display: flex;
+    flex-direction: column;
+    max-height: 70px;
+    overflow-y: scroll;
+}

@@ -1,4 +1,7 @@
+import datetime
 import django_filters
+from django import forms
+from django.db.models import Q
 from .models import Bus, BusStop, Municipio, Institution, Linha
 from authentication.models import User, UserRole, PersonelProfile, StudentProfile
 
@@ -10,6 +13,12 @@ ACTIVE_STATUS_CHOICES = (
 CITY_STATUS_CHOICES = (
     (True, 'Ofertado'),
     (False, 'Não ofertado')
+)
+
+PERIOD_CHOICES = (
+    ('MANHA', 'Manhã'),
+    ('TARDE', 'Tarde'),
+    ('NOITE', 'Noite')
 )
 
 class BaseNameActiveFilter(django_filters.FilterSet):
@@ -144,20 +153,40 @@ class LineFilter(django_filters.FilterSet):
         label='Município',
         empty_label='Todos'
     )
+    period = django_filters.ChoiceFilter(
+        choices=PERIOD_CHOICES,
+        method='filter_by_period',
+        label='Turno',
+        empty_label='Todos'
+    )
+    offered_institutions = django_filters.ModelMultipleChoiceFilter(
+        field_name='instituicoes_ofertadas',
+        queryset=Institution.objects.none(),
+        label='Instituições Ofertadas',
+        conjoined=True,
+        widget=forms.CheckboxSelectMultiple
+    )
     driver = django_filters.ModelChoiceFilter(
         field_name='motorista',
         queryset=User.objects.none(),
         label='Motorista',
         empty_label='Todos'
     )
-    oferted_institutions = django_filters.ModelMultipleChoiceFilter(
-        field_name='instituicoes_ofertadas',
-        queryset=Institution.objects.none(),
-        label='Instituições Ofertadas',
-        conjoined=True
-    )
 
     class Meta:
         model = Linha
         fields = []
+
+    def filter_by_period(self, queryset, name, value):
+        morning = datetime.time(6, 0)
+        afternoon = datetime.time(12, 0)
+        evening = datetime.time(18, 0)
+
+        if value == 'MANHA':
+            return queryset.filter(horario_inicio__gte=morning, horario_inicio__lt=afternoon)
+        elif value == 'TARDE':
+            return queryset.filter(horario_inicio__gte=afternoon, horario_inicio__lt=evening)
+        elif value == 'NOITE':
+            return queryset.filter(Q(horario_inicio__gte=evening) | Q(horario_inicio__lt=morning))
+        return queryset
 

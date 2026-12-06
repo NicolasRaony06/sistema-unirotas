@@ -783,12 +783,15 @@ def linhas(request):
         'id',
         flat=True
     )
-    lines = Linha.objects.filter(city__in=related_cities).select_related('motorista')
+    lines = Linha.objects.filter(
+        city__in=related_cities
+    ).select_related('city','motorista').prefetch_related('instituicoes_ofertadas')
+
     line_filter = LineFilter(request.GET, queryset=lines)
 
     line_filter.filters['city'].queryset = Municipio.objects.filter(id__in=related_cities)
     line_filter.filters['driver'].queryset = User.objects.filter(role=UserRole.DRIVER, personel_profile__city=request.user.personel_profile.city)
-    line_filter.filters['oferted_institutions'].queryset = Institution.objects.filter(city__in=related_cities)
+    line_filter.filters['offered_institutions'].queryset = Institution.objects.filter(city__in=related_cities)
 
     context = {
         'linhas': line_filter.qs,
