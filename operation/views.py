@@ -3,9 +3,9 @@ import math
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
 from operation.models import Viagem, UsuarioDaViagem, Linha, ViagemParada
-from management.models import TrechoViagem
+from management.models import TrechoViagem, Rota
 from django.contrib import messages
-from django.http import HttpResponseRedirect
+from django.http import HttpResponseForbidden, HttpResponseRedirect
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from authentication.models import UserRole
@@ -13,13 +13,18 @@ from django.db import IntegrityError
 from metrics import service
 from metrics.data_type import LastStopDTO, RouteDTO
 #Viagem
+from authentication.decorators import role_required
 
+@login_required()
+@role_required(UserRole.DRIVER)
 def lista_viagens(request):
-    viagem_atual = Viagem.objects.filter(status='em_andamento', rota__linha__motorista=request.user).order_by('rota__linha__horario_inicio').first()
-
+    now = timezone.localtime()
+    date = now.date()
+    viagem_atual = Viagem.objects.filter(status='em_andamento', rota__linha__motorista=request.user.personel_profile, data__date=date).order_by('rota__linha__horario_inicio').first()
+    
     if not viagem_atual:
-        viagem_atual = Viagem.objects.filter(status='aguardando', rota__linha__motorista=request.user).order_by('data').first()
-
+        viagem_atual = Viagem.objects.filter(status='aguardando', rota__linha__motorista=request.user.personel_profile, data__date=date).first()
+    print(viagem_atual)
     paradas_atual = []
     paradas_atual_quantidade = 0
     paradas_atual_feitas = 0
@@ -33,6 +38,11 @@ def lista_viagens(request):
         proxima_parada = paradas_atual.filter(status='Aguardando').first()
         moderador = UsuarioDaViagem.objects.filter(viagem=viagem_atual, moderador=True).first()
 
+    dia = Linha.dias_da_semana[timezone.localtime().weekday()]
+    now = timezone.localtime()
+    date = now.date()
+    lista_rotas = Rota.objects.filter(linha__motorista=request.user.personel_profile, linha__dias_ofertados__contains=dia[0], linha__horario_fim__gte = timezone.localtime()).exclude(viagens__data__date=date).all()
+
     context = {
         'viagem': viagem_atual,
         'moderador': moderador,
@@ -40,16 +50,33 @@ def lista_viagens(request):
         'paradas_quantidade': paradas_atual_quantidade,
         'concluidos': paradas_atual_feitas,
         'proxima_parada': proxima_parada,
+        'lista_rotas': lista_rotas,
     }
     return render(request, 'lista_viagens.html', context)
 
+@login_required()
+@role_required([UserRole.DRIVER, UserRole.STUDENT])
 def concluir_parada(request, parada_id):
-    obj_parada = get_object_or_404(ViagemParada, pk=parada_id)
+    now = timezone.localtime()
+    date = now.date()
+    obj_parada = get_object_or_404(ViagemParada, pk=parada_id, viagem__data__date=date)
+
+    #checagem para ver se o usuario que pediu essa requisição tem as permissões necessaria
+    if request.user.role == UserRole.STUDENT:
+        estudante = obj_parada.viagem.usuarios.filter(estudante=request.user.student_profile).first()
+        if not estudante:
+            return HttpResponseForbidden("Acesso negado.")
+        if not estudante.moderador:
+            return HttpResponseForbidden("Acesso negado.")
+    elif request.user.personel_profile != obj_parada.viagem.rota.linha.motorista:
+        return HttpResponseForbidden("Acesso negado.")
+
     service.set_last_stop_metrics(LastStopDTO(line=obj_parada.viagem.rota.linha, route=obj_parada.viagem.rota, current_stop=obj_parada.parada))
+    
     proxima = obj_parada.concluir_busstop()
 
     if proxima:
-        messages.success(request, f"Parada concluída! Próxima Parada: ID {proxima.pk} ({proxima.parada.name})")
+        messages.success(request, f"Parada concluída! Próxima Parada sera: {proxima.parada.name}")
     else:
         messages.warning(request, "Parada concluída, mas nenhuma próxima parada foi encontrada.")
 
@@ -61,13 +88,28 @@ def concluir_parada(request, parada_id):
     else:
         return redirect('index')
 
+@login_required()
+@role_required([UserRole.DRIVER, UserRole.STUDENT])
 def cancelar_parada(request, parada_id):
-    obj_parada = get_object_or_404(ViagemParada, pk=parada_id)
+    now = timezone.localtime()
+    date = now.date()
+    obj_parada = get_object_or_404(ViagemParada, pk=parada_id, viagem__data__date = date)
+
+    #checagem para ver se o usuario que pediu essa requisição tem as permissões necessaria
+    if request.user.role == UserRole.STUDENT:
+        estudante = obj_parada.viagem.usuarios.filter(estudante=request.user.student_profile).first()
+        if not estudante:
+            return HttpResponseForbidden("Acesso negado.")
+        if not estudante.moderador:
+            return HttpResponseForbidden("Acesso negado.")
+    elif request.user.personel_profile != obj_parada.viagem.rota.linha.motorista:
+        return HttpResponseForbidden("Acesso negado.")
+    
     service.cancel_stop_metric(obj_parada.parada, obj_parada.viagem.rota)
     proxima = obj_parada.cancelar_busstop()
 
     if proxima:
-        messages.success(request, f"Parada cancelada! Próxima Parada: ID {proxima.pk} ({proxima.parada.name})")
+        messages.success(request, f"Parada cancelada! Próxima Parada sera: ({proxima.parada.name})")
     else:
         messages.warning(request, "Parada cancelada, mas nenhuma próxima parada foi encontrada.")
 
@@ -79,26 +121,77 @@ def cancelar_parada(request, parada_id):
     else:
         return redirect('index')
 
+@login_required()
+@role_required(UserRole.DRIVER)
 def concluir_viagem(request, viagem_id):
-    obj_viagem = get_object_or_404(Viagem, pk=viagem_id)
-    proxima = obj_viagem.concluir(request.user)
+    now = timezone.localtime()
+    date = now.date()
+    obj_viagem = get_object_or_404(Viagem, pk=viagem_id, data__date=date)
+
+    if request.user.personel_profile != obj_viagem.rota.linha.motorista:
+        return HttpResponseForbidden("Acesso negado.")
+    
+    proxima = obj_viagem.concluir(request.user.personel_profile)
 
     if proxima:
-        messages.success(request, f"Viagem concluída! Próxima viagem: ID {proxima.pk} ({proxima.data})")
+        messages.success(request, f"Viagem concluída! Próxima viagem sera: ({proxima.data})")
     else:
         messages.warning(request, "Viagem concluída, mas nenhuma próxima viagem foi encontrada.")
     service.set_route_as_done(obj_viagem.rota.linha, obj_viagem.rota)
     return redirect('lista_viagens')
 
+@login_required()
+@role_required(UserRole.DRIVER)
 def comecar_viagem(request, viagem_id):
-    obj_viagem = get_object_or_404(Viagem, pk=viagem_id)
+    now = timezone.localtime()
+    date = now.date()
+    obj_viagem = get_object_or_404(Viagem, pk=viagem_id, data__date=date)
+    
+    if request.user.personel_profile != obj_viagem.rota.linha.motorista:
+        return HttpResponseForbidden("Acesso negado.")
     obj_viagem.comecar()
+    return redirect('lista_viagens')
+
+@login_required()
+@role_required(UserRole.DRIVER)
+def cancelar_viagem(request, viagem_id):
+    obj_viagem = get_object_or_404(Viagem, pk=viagem_id)
+    
+    if request.user.personel_profile != obj_viagem.rota.linha.motorista:
+        print("ou aqui")
+        return HttpResponseForbidden("Acesso negado.")
+    obj_viagem.cancelar()
+    return redirect('lista_viagens')
+
+@login_required()
+@role_required(UserRole.DRIVER)
+def pausar_viagem(request, viagem_id):
+    obj_viagem = get_object_or_404(Viagem, pk=viagem_id)
+    
+    if request.user.personel_profile != obj_viagem.rota.linha.motorista:
+        print("ou aqui")
+        return HttpResponseForbidden("Acesso negado.")
+    obj_viagem.pausar()
     return redirect('lista_viagens')
 
 #Alunos
 
+@login_required()
+@role_required([UserRole.DRIVER, UserRole.STUDENT])
 def lista_alunos(request, viagem_id):
-    obj_viagem = get_object_or_404(Viagem, pk=viagem_id)
+    now = timezone.localtime()
+    date = now.date()
+    obj_viagem = get_object_or_404(Viagem, pk=viagem_id, data__date=date)
+
+    if request.user.role == UserRole.STUDENT:
+        estudante = obj_viagem.usuarios.filter(estudante=request.user.student_profile).first()
+        if not estudante:
+            return HttpResponseForbidden("Acesso negado.")
+        if not estudante.moderador:
+            return HttpResponseForbidden("Acesso negado.")
+    elif request.user.personel_profile != obj_viagem.rota.linha.motorista:
+        return HttpResponseForbidden("Acesso negado.")
+    
     alunos = UsuarioDaViagem.objects.filter(viagem=obj_viagem).order_by('id')
     total_alunos = UsuarioDaViagem.objects.filter(viagem=obj_viagem).count()
     total_moderadores = UsuarioDaViagem.objects.filter(moderador=True, viagem=obj_viagem).count()
@@ -112,9 +205,23 @@ def lista_alunos(request, viagem_id):
         'pendentes': total_alunos_pendentes,
         'total_moderadores': total_moderadores,
         })
-    
+
+@login_required()
+@role_required([UserRole.DRIVER, UserRole.STUDENT])
 def lista_alunos_moderador(request, viagem_id):
-    obj_viagem = get_object_or_404(Viagem, pk=viagem_id)
+    now = timezone.localtime()
+    date = now.date()
+    obj_viagem = get_object_or_404(Viagem, pk=viagem_id, data__date=date)
+
+    if request.user.role == UserRole.STUDENT:
+        estudante = obj_viagem.usuarios.filter(estudante=request.user.student_profile).first()
+        if not estudante:
+            return HttpResponseForbidden("Acesso negado.")
+        if not estudante.moderador:
+            return HttpResponseForbidden("Acesso negado.")
+    elif request.user.personel_profile != obj_viagem.rota.linha.motorista:
+        return HttpResponseForbidden("Acesso negado.")
+    
     alunos = UsuarioDaViagem.objects.filter(viagem=obj_viagem).order_by('id')
     total_alunos = UsuarioDaViagem.objects.filter(viagem=obj_viagem).count()
     total_moderadores = UsuarioDaViagem.objects.filter(moderador=True, viagem=obj_viagem).count()
@@ -131,21 +238,37 @@ def lista_alunos_moderador(request, viagem_id):
 
 
 #Moderadores
-    
+@login_required()
+@role_required(UserRole.DRIVER)
 def lista_moderadores(request, viagem_id):
-    obj_viagem = get_object_or_404(Viagem, pk=viagem_id)
+    now = timezone.localtime()
+    date = now.date()
+    obj_viagem = get_object_or_404(Viagem, pk=viagem_id, data__date = date)
+    
+    
+    if request.user.personel_profile != obj_viagem.rota.linha.motorista:
+        return HttpResponseForbidden("Acesso negado.")
+
     alunos = UsuarioDaViagem.objects.filter(viagem=obj_viagem, presente=True).order_by('id')
-    total_moderadores = UsuarioDaViagem.objects.filter(moderador=True, presente=True).count()
+    total_moderadores = UsuarioDaViagem.objects.filter(viagem=obj_viagem, moderador=True, presente=True).count()
     return render(request, 'lista_moderadores.html', {
         'alunos': alunos,
         'viagens': obj_viagem, 
         'total_moderadores': total_moderadores,
         })
 
+@login_required()
+@role_required(UserRole.DRIVER)
 def definir_moderador(request, usuario_viagem_id):
-    aluno_clicado = get_object_or_404(UsuarioDaViagem, pk=usuario_viagem_id)
+    now = timezone.localtime()
+    date = now.date()
+    aluno_clicado = get_object_or_404(UsuarioDaViagem, pk=usuario_viagem_id, data__date=date)
     viagem = aluno_clicado.viagem
-
+    
+    
+    if request.user.personel_profile != viagem.rota.linha.motorista:
+            return HttpResponseForbidden("Acesso negado.")
+    
     if aluno_clicado.moderador:
         aluno_clicado.moderador = False
         aluno_clicado.save()
@@ -156,7 +279,8 @@ def definir_moderador(request, usuario_viagem_id):
 
     return redirect('lista_moderadores', viagem.pk)
 
-
+@login_required()
+@role_required(UserRole.STUDENT)
 def lista_linhas(request, indice=0):
     dia = Linha.dias_da_semana[timezone.localtime().weekday()]
     linhas = list(Linha.objects.filter(instituicoes_ofertadas=request.user.student_profile.institution,
@@ -172,14 +296,15 @@ def lista_linhas(request, indice=0):
 
     proximo_indice = (indice + 1) % len(linhas)
 
-    moderacao = UsuarioDaViagem.objects.filter(estudante=request.user.student_profile, moderador=True).first()
     
-    #pegar as paradas das rotas
-    viagem_atual = Viagem.objects.filter( status='em_andamento', rota__linha=linha_atual).order_by('data').first()
-
+    #pegar as paradas das rotas (depois fazer isso pegar as paradas de busstop e somente quando materializar a viagem elas virarem parada_viagem)
+    now = timezone.localtime()
+    date = now.date()
+    viagem_atual = Viagem.objects.filter( status='em_andamento', rota__linha=linha_atual, data__date=date).order_by('data').first()
+    moderacao = UsuarioDaViagem.objects.filter(viagem=viagem_atual, estudante=request.user.student_profile, moderador=True).first()
+    
     if not viagem_atual:
-        viagem_atual = Viagem.objects.filter(status='aguardando', rota__linha=linha_atual).order_by('data').first()
-    
+        viagem_atual = Viagem.objects.filter(status='aguardando', rota__linha=linha_atual, data__date=date).order_by('data').first()
     paradas_atual = []
     paradas_atual_quantidade = 0
     paradas_atual_feitas = 0
@@ -209,25 +334,44 @@ def lista_linhas(request, indice=0):
         'moderador': is_moderador,
     })
 
-# @login_required
+@login_required()
+@role_required(UserRole.STUDENT)
 def index_aluno(request):
-    # if request.user.role != UserRole.STUDENT:
-    #     messages.error(request, "Apenas estudantes podem se inscrever em uma viagem.")
-    #     return redirect('index_aluno')
     estudante = request.user.student_profile
-    inscricao = UsuarioDaViagem.objects.filter(estudante=estudante, viagem__status__in=["aguardando", "em_andamento"]).first()
+    now = timezone.localtime()
+    date = now.date()
     id_linha = request.session.get('linha_selecionada_id')
+    inscricao = UsuarioDaViagem.objects.filter(estudante=estudante, viagem__status__in=["aguardando", "em_andamento"], viagem__rota__linha__pk=id_linha, viagem__data__date = date).first()
     if id_linha:
         linha_selecionada = Linha.objects.filter(pk=id_linha).first()
     else:
         linha_selecionada = Linha.objects.all().first()
-        
+
+    onibus = None
     if linha_selecionada:
+        week_day = now.weekday()
+    
+        avaible_day = Linha.dias_da_semana[week_day] in linha_selecionada.dias_da_semana
         
-        primeira_rota = linha_selecionada.linha_rota.first()
-        if primeira_rota and primeira_rota.onibus:
-            onibus = primeira_rota.onibus
+
+        qs = Viagem.objects.filter(
+                rota__linha=linha_selecionada,
+                status__in=['em_andamento', 'concluida'],
+                data__date = date
+            )
+        status_ida = not qs.filter(rota__direcao__icontains="IDA").exists()
+        status_volta  = not qs.filter(rota__direcao__icontains="VOLTA").exists()
+        direction_avaible = status_ida | status_volta
             
+
+        time_avaible = (now.hour * 60 + now.minute) < (linha_selecionada.horario_fim.hour * 60 + linha_selecionada.horario_fim.minute)
+        if avaible_day and direction_avaible and time_avaible:
+            primeira_rota = linha_selecionada.linha_rota.first()
+            if primeira_rota and primeira_rota.onibus:
+                onibus = primeira_rota.onibus
+        else:
+            linha_selecionada = None
+
     #pegar as paradas das rotas
     viagem_atual = Viagem.objects.filter( status='em_andamento', rota__linha= linha_selecionada).order_by('data').first()
 
@@ -240,6 +384,7 @@ def index_aluno(request):
     minutes_next = None
     minutes_last = None
     eta_current_stop = None
+
     if viagem_atual:
         paradas = ViagemParada.objects.filter(viagem=viagem_atual).order_by('id')
         aguardando = list(paradas.filter(status='Aguardando')[:2])
@@ -258,8 +403,9 @@ def index_aluno(request):
         else:
             atual_parada = aguardando[0] if len(aguardando) > 0 else None
             proxima_parada = aguardando[1] if len(aguardando) > 1 else None
-
-
+    if inscricao:
+        inscricao = inscricao if inscricao.viagem.rota.linha == linha_selecionada else None
+    
     context = {
         'linha_selecionada': linha_selecionada,
         'inscricao': inscricao,
@@ -273,15 +419,16 @@ def index_aluno(request):
     }
     return render(request, 'index_aluno.html', context)
 
-def validate_line_available(linha, direcao):
+from datetime import datetime, time, timedelta
+
+
+def validate_line_available(linha, direcao, horario_saida):
     now = timezone.localtime()
     date = now.date()
     week_day = now.weekday()
 
     if Linha.dias_da_semana[week_day] not in linha.dias_da_semana:
         return False, "a viagem não é realizada neste dia"
-
-    print(now.date(), Viagem.objects.all())
 
     qs = Viagem.objects.filter(
         rota__linha=linha,
@@ -290,7 +437,16 @@ def validate_line_available(linha, direcao):
     )
     status_ida, err_ida = not qs.filter(rota__direcao__icontains="IDA").exists(), "a viagem realizada para ida ja foi efetuado ou esta em andamento"
     status_volta, err_volta = not qs.filter(rota__direcao__icontains="VOLTA").exists(),  "a viagem realizada para volta ja foi efetuado ou esta em andamento"
-    print(qs.filter(rota__direcao__icontains="IDA").all())
+    
+    horario_saida = datetime.strptime(horario_saida, "%H:%M").time()
+    horario_saida = horario_saida.hour * 60 + horario_saida.minute
+    horario_maximo_saida = linha.horario_fim
+    horario_maximo_saida = horario_maximo_saida.hour * 60 + horario_maximo_saida.minute
+    
+    if horario_saida:
+        if horario_maximo_saida < horario_saida:
+            return False, "o seu horario de saida estoura o limite de 30 minutos de tolerancia do horario de volta da linha"
+
     if direcao.lower() == "ida":
         return status_ida, err_ida
     elif direcao.lower() == "volta":
@@ -303,19 +459,16 @@ def validate_line_available(linha, direcao):
             err_ida_volta = err_ida if not status_ida else err_volta
         return status_ida_volta, err_ida_volta
 
-@login_required
+@login_required()
+@role_required(UserRole.STUDENT)
 def alocar_aluno(request):
-    if request.user.role != UserRole.STUDENT:
-        messages.error(request, "Apenas estudantes podem se inscrever em uma viagem.")
-        return redirect('index_aluno')
-    
     if request.method == 'POST':
         id_linha = request.POST.get('id_linha')
         direcao = request.POST.get('direcao')
         horario_saida_aluno = request.POST.get('horario_saida_aluno')
         
         linha = get_object_or_404(Linha, pk=id_linha)
-        available, err = validate_line_available(linha, direcao)
+        available, err = validate_line_available(linha, direcao, horario_saida_aluno)
         if not available:
             messages.error(request, err)
             return redirect('index_aluno')
@@ -402,19 +555,19 @@ def alocar_aluno(request):
         messages.success(request, "Presença confirmada com sucesso!")
         return redirect('index_aluno')
     
-@login_required        
+@login_required()
+@role_required(UserRole.STUDENT)     
 def cancelar_inscricao_na_viagem(request):
-    if request.user.role != UserRole.STUDENT:
-        messages.error(request, "Apenas estudantes podem se inscrever em uma viagem.")
-        return redirect('index_aluno')
-        
     estudante = request.user.student_profile
-    
+
+    now = timezone.localtime()
+    date = now.date()
     inscricoes = UsuarioDaViagem.objects.filter(
         estudante=estudante,
         viagem__status__in=['aguardando', "em_andamento"],
         #viagem = request.POST.get("id_viagem")
-        viagem__rota__linha = request.POST.get("id_linha")
+        viagem__rota__linha = request.POST.get("id_linha"),
+        viagem__data__date = date
     )
 
     if not inscricoes.exists():
@@ -432,15 +585,14 @@ def cancelar_inscricao_na_viagem(request):
 
     return redirect('index_aluno')
 
-@login_required        
+@login_required()
+@role_required(UserRole.STUDENT)       
 def alterar_presenca(request):
-    if request.user.role != UserRole.STUDENT:
-        messages.error(request, "Apenas estudantes podem confirmar presenca em uma viagem.")
-        return redirect('index_aluno')
-    
     estudante = request.user.student_profile
+    now = timezone.localtime()
+    date = now.date()
     inscricao = UsuarioDaViagem.objects.filter(estudante=estudante, viagem__status__in=['aguardando', "em_andamento"],
-            viagem=request.POST.get("id_viagem")
+            viagem=request.POST.get("id_viagem"), viagem__data__date = date
             ).first()
 
     if not inscricao:
@@ -458,5 +610,31 @@ def alterar_presenca(request):
             inscricao.save()
             messages.success(request, "Presença confirmada com sucesso.")
             return redirect('index_aluno')
+
+@login_required()
+@role_required(UserRole.DRIVER)
+def iniciar_percurso_motorista(request, route_id):
+    route = get_object_or_404(Rota, pk=route_id, linha__motorista=request.user.personel_profile)
+    now = timezone.localtime()
+    inicio = now.replace(
+    hour=0, minute=0, second=0, microsecond=0
+    )
+    fim = inicio + timedelta(days=1)
     
-        
+    if Viagem.objects.filter(rota=route,
+                                                   status__in=['concluida'],
+                                                   data__lt=fim,
+                                                   data__gte=inicio
+                                                    ).count():
+        return HttpResponseForbidden("Viagem ja realizada, não é possivel executar a mesma rota duas vezes em um mesmo dia")
+    
+    viagem = Viagem.objects.filter(rota=route,
+                                                   status__in=['em_andamento', 'aguardando'],
+                                                   data__lt=fim,
+                                                   data__gte=inicio
+                                                    ).first()
+    if not viagem:
+        hour = route.linha.horario_inicio if route.direcao == "IDA" else route.linha.horario_fim
+        viagem = Viagem.objects.create(rota=route, status="em_andamento", data=now.replace(hour=hour.hour, minute=hour.minute, second=0))
+        viagem.criar_paradas()
+    return redirect("lista_viagens")

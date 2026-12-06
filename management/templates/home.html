@@ -22,8 +22,9 @@
     
     {% include "partials/_metrics.html" %}
 
+
     <div class="dashboards">
-        <section class="dashboard">
+        <section class="dashboard dashboard-linhas-recentes">
             {% if request.user.role == 'ADMIN' %}
                 <div class="dashboard-header">
                     <h3>Linhas Recentes</h3>
@@ -45,7 +46,7 @@
                                 <tr>
                                     <td>{{linha.nome}}</td>
                                     <td>{{linha.periodo}}</td>
-                                    <td>{{linha.motorista}}</td>
+                                    <td>{{linha.motorista.user}}</td>
                                     <td>{{linha.instituicoes_ofertadas.count}}</td>
                                     <td>
                                         {% if linha.is_active %}
@@ -55,16 +56,17 @@
                                         {% endif %}
                                     </td>
                                 </tr>
-                              
                             {% endfor %}
                         </tbody>
                     </table>
                     {% if not linhas %}
+
                       <p class="dashboard-message">Nenhuma linha encontrada</p>
                     {% endif %}
                 </div>
             {% elif request.user.role == 'MANAGER' %}
                 <div class="dashboard-header">
+
                     <h3>Linhas de {{request.user.municipio.nome}}</h3>
                     <a href="#rotas" class="see-more">Ver todas →</a>
                 </div>
@@ -81,24 +83,31 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {% for linha in request.user.municipio.first.linhas.all %}
+                            {% for linha in request.user.personel_profile.municipio.first.linhas.all %}
                                 <tr>
                                     <td>{{linha.nome}}</td>
-                                    <td>Pau dos Ferros → Mossoró</td>
-                                    <td>Manhã</td>
-                                    <td>João Silva</td>
-                                    <td>28</td>
+                                    <td>{{linha.linha_rota.count}}</td>
+                                    <td>{{linha.periodo}}</td>
+                                    <td>{{linha.motorista.user.full_name}}</td>
+                                    <td>N/A</td> <!--não da para pegar issso de forma consistente -->
                                     <td>
-                                        <span class="badge-status active">Ativo</span>
+                                        {% if linha.is_active %}
+                                            <span class="badge-status active">Ativa</span>
+                                        {% else %}
+                                            <span class="badge-status inactive">Inativa</span>
+                                        {% endif %}
                                     </td>
                                 </tr>
+
                             {% endfor %}
                             
                         </tbody>
                     </table>
+
                     {% if not request.user.municipio.first.linhas.all %}
                      <p class="dashboard-message">Nenhuma rota encontrada</p>
                      {% endif %}
+
                 </div>
             {% endif %}
         </section>

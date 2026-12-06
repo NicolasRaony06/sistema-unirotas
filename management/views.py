@@ -1,9 +1,15 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
 from django.utils import timezone
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse_lazy, reverse
 from datetime import datetime
+from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
+from django.db.models import Q
+from .models import *
+from authentication.models import StudentProfile, User, UserRole, PersonelProfile
+from authentication.service import generate_elevated_signup_link, recreate_elevated_signup_link
 from django.http import HttpResponse, JsonResponse
 from django.db.models import Q, ProtectedError, RestrictedError
 from django.db import transaction
@@ -15,17 +21,45 @@ from .forms import *
 from .handlers import *
 from .filters import *
 from authentication.data_type import InviteDTO
+from operation.models import Viagem, UsuarioDaViagem
 from django.db import transaction
+from authentication.forms import ChangePassword
 from django.forms import inlineformset_factory
 
-@login_required
+@login_required()
 @role_required(allowed_roles=[UserRole.ADMIN, UserRole.MANAGER])
 def home(request):
+
+    if request.user.role == "ADMIN":
+        last_municipios = request.session.get("last_metric_city", 0)
+        last_gestores = request.session.get("last_metric_manager", 0)
+        last_estudantes = request.session.get("last_metric_student", 0)
+        total_municipios = Municipio.objects.all().all().count()
+        total_gestores = PersonelProfile.objects.filter(user__role="MANAGER").all().count()
+        total_estudantes = StudentProfile.objects.all().count()
+        request.session[f"last_metric_city"] = total_municipios
+        request.session[f"last_metric_manager"] = total_gestores
+        request.session[f"last_metric_student"] = total_estudantes
+        metricas = [[total_municipios, total_municipios - last_municipios], [total_gestores, total_gestores - last_gestores], [total_estudantes, total_estudantes - last_estudantes]]
+    else:
+        if  request.user.personel_profile.city is None:
+            return render(request, 'manager/index.html')
+        
+        total_usuarios = UsuarioDaViagem.objects.filter(viagem__rota__linha__in=Linha.objects.filter(city=request.user.personel_profile.city).all()).all().count()
+        total_onibus = Bus.objects.filter(city=request.user.personel_profile.city).all().count()
+        last_usuarios = request.session.get("last_trip_user", 0)
+        last_onibus = request.session.get("last_metric_bus", 0)
+        operando = Viagem.objects.filter(rota__linha__in=Linha.objects.filter(city=request.user.personel_profile.city), status='em_andamento').count()
+        request.session[f"last_metric_bus"] = Bus.objects.filter(city=request.user.personel_profile.city).count()
+        request.session[f"last_trip_user"] = UsuarioDaViagem.objects.filter(viagem__rota__linha__in=Linha.objects.filter(city=request.user.personel_profile.city).all()).count()
+        metricas = [[total_usuarios, total_usuarios - last_usuarios], [total_onibus, total_onibus - last_onibus], [operando, 0]]
+
     context = {
+        'metricas': metricas,
         'linhas': Linha.objects.all(),
-        'motoristas':User.objects.filter(role=UserRole.DRIVER).count(),
+        'motoristas':PersonelProfile.objects.filter(user__role=UserRole.DRIVER).count(),
         'onibus': Bus.objects.all().count(),
-        'estudantes':User.objects.filter(role=UserRole.STUDENT).count(),
+        'estudantes':PersonelProfile.objects.filter(user__role=UserRole.STUDENT).count(),
         'municipios': Municipio.objects.all().count(),
         'full_name' : request.user.full_name,
         'data': timezone.now(),
@@ -33,13 +67,16 @@ def home(request):
 
     return render(request, "home.html", context)
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.ADMIN)
 def gestores(request):
     gestores = PersonelProfile.objects.filter(user__role=UserRole.MANAGER).select_related('user')
     manager_filter = PersonnelFilter(request.GET, queryset=gestores, user=request.user)
 
     context = {
+    'gestores': PersonelProfile.objects.filter(user__role=UserRole.MANAGER),
+    'gestores_inativos': PersonelProfile.objects.filter(user__role = UserRole.MANAGER, user__is_active=False).count(),
+    'total_gestores' :PersonelProfile.objects.filter(user__role=UserRole.MANAGER).count(),
     'gestores': manager_filter.qs,
     'filter': manager_filter,
     'gestores_inativos': User.objects.filter(role = UserRole.MANAGER,is_active=False).count(),
@@ -47,7 +84,7 @@ def gestores(request):
 
     return render(request,'admin/gestores.html',context)
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.ADMIN)
 def municipios(request):
         municipios = Municipio.objects.select_related('gestor')
@@ -65,7 +102,7 @@ def municipios(request):
         return render(request,'admin/municipios.html',context)
 
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.ADMIN)
 def criar_municipio(request):
     if request.method == 'POST':
@@ -76,15 +113,17 @@ def criar_municipio(request):
 
             if municipio.gestor:
                 municipio.ofertado_pelo_sistema = True
-            municipio.save()
 
+            municipio.save()
             messages.success(request, "Município cadastrado com sucesso.")
             return redirect('management:municipios')
+        else:
+            return render(request, 'cadastro_municipio.html', {'erro': 'Dados inválidos', 'form': form})
     else:
         form = MunicipioForm()
     return render(request, 'cadastro_municipio.html', {'form': form})
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def adicionar_municipio(request):
     if request.method == 'POST':
@@ -97,15 +136,18 @@ def adicionar_municipio(request):
                 municipio.ofertado_pelo_sistema = False
                 municipio.save()
 
-                municipio_gestor = Municipio.objects.filter(gestor=request.user).first()
+                municipio_gestor = Municipio.objects.filter(gestor=request.user.personel_profile).first()
                 municipio_gestor.municipios_relacionados.add(municipio)
                 messages.success(request, "Município cadastrado com sucesso.")    
                 return redirect('management:localizacoes')
+        else:
+            return render(request, 'cadastro_municipio.html', {'form': form, 'erro': 'Dados inválidos'})
+
     else:
         form = MunicipioForm()
     return render(request, 'cadastro_municipio.html', {'form': form})
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.ADMIN)
 def associar_gestor(request):
     if request.method == 'POST':
@@ -119,7 +161,7 @@ def associar_gestor(request):
                 User,
                 id=form.cleaned_data['manager']
             )
-            city.gestor = manager
+            city.gestor = manager.personel_profile
             city.ofertado_pelo_sistema = True
             manager.personel_profile.city = city
 
@@ -137,7 +179,7 @@ def associar_gestor(request):
     return redirect('management:municipios')
 
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.ADMIN)
 def homologar_mun(request,id):
     if request.method == 'POST':
@@ -151,7 +193,7 @@ def homologar_mun(request,id):
     
     return redirect('management:municipios')
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.ADMIN)
 def desabilitar_mun(request,id):
     if request.method == 'POST':
@@ -167,13 +209,13 @@ def desabilitar_mun(request,id):
     
     return redirect('management:municipios')
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def localizacoes(request):
    
-    municipio_base = Municipio.objects.filter(gestor = request.user).first()
-    
-    if not municipio_base: 
+    municipio_base = Municipio.objects.filter(gestor=request.user.personel_profile).first()
+
+    if not municipio_base:
         return render(request, 'manager/localizacoes.html', {
             'total_municipios': 0,
         })
@@ -187,22 +229,23 @@ def localizacoes(request):
                 })
 
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.ADMIN)
 def deactive_manager(request,id):
     if request.method == 'POST':
-        manager = User.objects.filter(role=UserRole.MANAGER ,id=id).first()
-        manager.is_active = False
-        manager.save()
+        manager = PersonelProfile.objects.filter(user__role=UserRole.MANAGER , user__pk=id).first()
+        print(manager)
+        manager.user.is_active = False
+        manager.user.save()
     return redirect('management:gestores')
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.ADMIN)
 def activate_manager(request,id):
     if request.method == 'POST':
-        manager = User.objects.filter(role=UserRole.MANAGER, id=id).first()
-        manager.is_active = True
-        manager.save()
+        manager = PersonelProfile.objects.filter(user__role=UserRole.MANAGER, user__pk=id).first()
+        manager.user.is_active = True
+        manager.user.save()
     return redirect('management:gestores')
 
 @login_required()
@@ -235,7 +278,7 @@ def invite_driver(request):
         form = InviteDriverForm()
     return render(request, "manager/invite_driver.html", {'form': form})
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def view_drivers(request):
     drivers = PersonelProfile.objects.filter(
@@ -257,12 +300,12 @@ def view_drivers(request):
 
     return render(request, 'manager/view_drivers.html', context)
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def edit_driver(request, id):
     pass
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def deactivate_driver(request, id):
     if request.method == 'POST':
@@ -272,6 +315,10 @@ def deactivate_driver(request, id):
             user__role=UserRole.DRIVER,
             city=request.user.personel_profile.city
         )
+
+        if driver_profile.city != request.user.personel_profile.city:
+            return HttpResponseForbidden("Acesso negado.")
+
         driver_user = driver_profile.user
         if driver_user.is_active:
             driver_user.is_active = False
@@ -279,7 +326,7 @@ def deactivate_driver(request, id):
             #messages.success(request, f"Motorista {driver_user.full_name} desativado com sucesso.")
     return redirect('management:view_drivers')
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def activate_driver(request, id):
     if request.method == 'POST':
@@ -289,6 +336,10 @@ def activate_driver(request, id):
             user__role=UserRole.DRIVER,
             city=request.user.personel_profile.city
         )
+
+        if driver_profile.city != request.user.personel_profile.city:
+            return HttpResponseForbidden("Acesso negado.")
+
         driver_user = driver_profile.user
         if not driver_user.is_active:
             driver_user.is_active = True
@@ -296,7 +347,7 @@ def activate_driver(request, id):
             #messages.success(request, f"Motorista {driver_user.full_name} ativado com sucesso.")
     return redirect('management:view_drivers')
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def delete_driver(request, id):
     if request.method == 'POST':
@@ -336,7 +387,7 @@ def register_bus(request):
         form = BusForm()
     return render(request, "manager/register_bus.html", {'form': form})
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def view_buses(request):
     buses = Bus.objects.filter(city=request.user.personel_profile.city)
@@ -344,7 +395,7 @@ def view_buses(request):
 
     return render(request, "manager/view_buses.html", {'buses': bus_filter.qs, 'filter': bus_filter})
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def edit_bus(request, id):
     bus = get_object_or_404(
@@ -363,7 +414,7 @@ def edit_bus(request, id):
         form = BusForm(instance=bus)
     return render(request, 'manager/edit_bus.html', {'form': form})
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def deactivate_bus(request, id):
     if request.method == 'POST':
@@ -379,7 +430,7 @@ def deactivate_bus(request, id):
             #messages.success(request, f"Ônibus {bus.name} desativado com sucesso.")
     return redirect('management:view_buses')
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def activate_bus(request, id):
     if request.method == 'POST':
@@ -395,7 +446,7 @@ def activate_bus(request, id):
             #messages.success(request, f"Ônibus {bus.name} ativado com sucesso.")
     return redirect('management:view_buses')
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def delete_bus(request, id):
     if request.method == 'POST':
@@ -426,7 +477,7 @@ def register_bus_stop(request):
         form = BusStopForm(city=request.user.personel_profile.city)
     return render(request, "manager/register_bus_stop.html", {'form': form})
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def view_bus_stops(request):
     city = request.user.personel_profile.city
@@ -441,7 +492,7 @@ def view_bus_stops(request):
 
     return render(request, 'manager/view_bus_stops.html', {'bus_stops': bus_stops_filter.qs, 'filter': bus_stops_filter})
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def edit_bus_stop(request, id):
     city = request.user.personel_profile.city
@@ -465,7 +516,7 @@ def edit_bus_stop(request, id):
         form = BusStopForm(instance=bus_stop, city=city)
     return render(request, 'manager/edit_bus_stop.html', {'form': form})
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def deactivate_bus_stop(request, id):
     if request.method == 'POST':
@@ -486,7 +537,7 @@ def deactivate_bus_stop(request, id):
 
     return redirect('management:view_bus_stops')
 
-@login_required
+
 @role_required(allowed_roles=UserRole.MANAGER)
 def activate_bus_stop(request, id):
     if request.method == 'POST':
@@ -564,7 +615,7 @@ def view_students(request):
 
     return render(request, 'manager/view_students.html', context)
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def register_institution(request):
     city = request.user.personel_profile.city
@@ -579,7 +630,7 @@ def register_institution(request):
         form = InstitutionForm(city=city)
     return render(request, 'manager/register_institution.html', {'form': form})
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def view_institutions(request):
     city = request.user.personel_profile.city
@@ -625,7 +676,7 @@ def deactivate_institution(request, id):
 
     return redirect('management:view_institutions')
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def activate_institution(request, id):
     if request.method == 'POST':
@@ -647,7 +698,7 @@ def activate_institution(request, id):
     base_url = reverse('management:view_institutions')
     return redirect(f"{base_url}?ocult_related_cities={request.GET.get('ocult_related_cities', 'False')}")
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def edit_institution(request, id):
     city = request.user.personel_profile.city
@@ -671,34 +722,46 @@ def edit_institution(request, id):
         form = InstitutionForm(instance=institution, city=city)
     return render(request, 'manager/edit_institution.html', {'form': form})
 
-@login_required
-@role_required(allowed_roles=UserRole.MANAGER)
-def retirar_municipio(request,id):
+@login_required()
+@role_required(allowed_roles=[UserRole.ADMIN, UserRole.MANAGER])
+def retirar_municipio(request, id):
     if request.method == 'POST':
-        municipio_pai = Municipio.objects.filter(gestor= request.user).first()
-        municipio_listado = Municipio.objects.filter(id=id).first()
-        municipio_pai.municipios_relacionados.remove(municipio_listado)
+        if request.user.role == UserRole.MANAGER:
+            municipio_pai = Municipio.objects.filter(gestor=request.user.personel_profile).first()
+            municipio_listado = Municipio.objects.filter(id=id).first()
+            municipio_pai.municipios_relacionados.remove(municipio_listado)
+        else:
+            Municipio.objects.filter(id=id).first().delete()
+            return redirect('management:municipios')
     return redirect('management:localizacoes')
-@login_required
+
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def inativar_linha(request, id):
     if request.method == 'POST':
         linha = Linha.objects.filter(id=id).first()
+        if linha.city != request.user.personel_profile.city:
+            return HttpResponseForbidden("Acesso negado.")
+
         if  linha.is_active:
             linha.is_active = False
             linha.save()
     return redirect('management:linhas')
 
-@login_required
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def ativar_linha(request, id):
     if request.method == 'POST':
         linha = Linha.objects.filter(id=id).first()
+        if linha.city != request.user.personel_profile.city:
+            return HttpResponseForbidden("Acesso negado.")
+        
         if  linha.is_active == False:
             linha.is_active = True
             linha.save()
     return redirect('management:linhas')
-@login_required
+
+@login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def criar_linha(request):
     list_forms = []
@@ -745,10 +808,8 @@ def criar_linha(request):
                     distancia_km=distancia,
                 )
 
-                trecho_form = TrechoViagemForm(trecho)
-                if trecho_form.is_valid():
                 
-                    if Volta is not None:
+                if Volta is not None:
                         t_existentes = TrechoViagem.objects.filter(rota=Volta)
                         for t in t_existentes:
                             t.ordem += 1
@@ -767,13 +828,12 @@ def criar_linha(request):
 
     cidades_relacionadas = []
     cidades_relacionadas = request.user.personel_profile.city.municipios_relacionados.all()
-    motoristas = User.objects.filter(role=UserRole.DRIVER,personel_profile__city=request.user.personel_profile.city,is_active=True,)
+    motoristas = PersonelProfile.objects.filter(user__role=UserRole.DRIVER, city=request.user.personel_profile.city, user__is_active=True,)
     instituicoes = Institution.objects.filter(city__in=cidades_relacionadas)
     onibus = Bus.objects.filter(city=request.user.personel_profile.city)
     paradas = BusStop.objects.filter(city__in=cidades_relacionadas)
     contexto = {'linha_form': linha_form,'rota_form':rota_form,'instituicoes':instituicoes,'rota_voltaform':rota_voltaform,'motoristas':motoristas,'onibus':onibus,'paradas':paradas}
     return render(request, 'manager/criar_linha.html', contexto)
-
 
 
 @login_required
@@ -802,10 +862,13 @@ def linhas(request):
 
 @login_required
 @role_required(allowed_roles=UserRole.MANAGER)
-def excluir_trecho(request,id):
+def excluir_trecho(request, id):
     if request.method == 'POST':
         trecho = get_object_or_404(TrechoViagem,id=id)
         linha = trecho.rota.linha
+        if linha.city != request.user.personel_profile.city:
+            return HttpResponseForbidden("Acesso negado.")
+        
         trecho_exclude = TrechoViagem.objects.filter(
         rota__linha=linha,
         parada_inicio=trecho.parada_inicio,
@@ -818,8 +881,133 @@ def excluir_trecho(request,id):
     return redirect('management:criar-trecho',rota_id=id)
     #return render(request,'manager/criar_trecho.html')
 
+@login_required()
+@role_required(UserRole.ADMIN)
+def invite_manager(request):
+    user = request.user
 
-# @login_required
+    if request.method == 'POST':
+        form = InviteManagerForm(request.POST)
+        if form.is_valid():
+            email = form.cleaned_data.get('email')
+            role=UserRole.MANAGER
+
+           
+            link = recreate_elevated_signup_link(
+                InviteDTO(
+                    higher_role_email=user.email,
+                    role=role,
+                    email=email,
+                    city_id = None
+                ),
+                request=request
+            )
+
+            print(link)
+
+            if link:
+                messages.success(request, f'Convite enviado com sucesso para {email}.')
+                return redirect("management:home")
+            else:
+                messages.error(request, f"Não foi possível enviar o convite para {email}.")
+    else:
+        form = InviteManagerForm()
+    return render(request, "admin/invite_manager.html", {'form': form})
+
+@login_required()
+@role_required(UserRole.ADMIN)
+def edit_manager(request, manager_id):
+    manager = get_object_or_404(PersonelProfile, pk=manager_id, user__role=UserRole.MANAGER)
+    old_city = Municipio.objects.filter(gestor=manager).first()
+
+    if request.method == "POST":
+        form = EditManager(request.POST, instance=manager)
+        if form.is_valid():
+            with transaction.atomic():
+                new_city = form.cleaned_data.get("city")
+                if old_city != new_city and old_city:
+                    old_city.gestor = None
+                    old_city.save()
+                if new_city:
+                    new_city.gestor = manager
+                    new_city.save()
+                form.save()
+            return redirect("management:gestores")
+
+        return render(request, "admin/edit_manager.html", {"form": form})
+
+    form = EditManager(instance=manager)
+    return render(request, "admin/edit_manager.html", {"form": form})
+
+@login_required()
+@role_required(UserRole.ADMIN)
+def detail_manager(request,manager_id):
+    manager = get_object_or_404(PersonelProfile, id=manager_id, user__role=UserRole.MANAGER)
+    if request.method == 'POST':
+        form = ManagerForm(request.POST,instance=manager.user)
+        form2 = EditManager(request.POST,instance=manager)
+        if form.is_valid():
+            form.save()
+            return redirect("management:gestores")
+    else:
+        form = ManagerForm(instance=manager.user)
+        form2 = EditManager(instance=manager)
+
+    return render(request,"admin/detail_manager.html",{'form':form,'form2':form2,'manager':manager})
+
+@login_required()
+@role_required(UserRole.STUDENT)
+def detail_student(request,student_id):
+    ...
+
+
+@login_required()
+@role_required(allowed_roles=[UserRole.ADMIN, UserRole.MANAGER])
+def configuracoes(request):
+    form = ManagerForm(instance=request.user)
+    form2 = ChangePassword(user=request.user)
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+
+        if action == "senha":
+            form2 = ChangePassword(request.POST, user=request.user)
+
+            if form2.is_valid():
+                senha_atual = form2.cleaned_data["password"]
+
+                if request.user.check_password(senha_atual):
+                    nova_senha = form2.cleaned_data["new_password1"]
+                    request.user.set_password(nova_senha)
+                    request.user.save()
+
+                    update_session_auth_hash(request, request.user)
+                    messages.success(request, "Senha alterada com sucesso.")
+                    return redirect("management:configuracoes")
+
+                form2.add_error("password", "A senha atual está incorreta.")
+
+        elif action == "config":
+            form = ManagerForm(
+                request.POST,
+                request.FILES,
+                instance=request.user
+            )
+
+            if form.is_valid():
+                form.save()
+                messages.success(request, "Dados atualizados com sucesso.")
+                return redirect("management:configuracoes")
+
+    return render(
+        request,
+        "configuracoes.html",
+        {
+            "form": form,
+            "form2": form2,
+        }
+    )
+# @login_required()
 # def adicionar_municipio(request):
 #     if request.method == 'POST':
 #         form = MunicipioForm(request.POST)

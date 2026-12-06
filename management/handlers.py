@@ -1,3 +1,5 @@
+from .models import Municipio
+from authentication.models import PersonelProfile
 import qrcode
 import io
 import base64
@@ -12,6 +14,7 @@ from django.contrib import messages
 #     if not municipio:
 #         return None
     
+
 #     if email_gestor :
 #         #se houver gestor antes o personel_profile dele perde também a referencia a cidade
 #         if municipio.gestor:

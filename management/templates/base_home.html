@@ -6,6 +6,8 @@
 {% endblock extra_css %}
 
 {% block content %}
+
+
     {% include "partials/_sidebar.html" %}
     
     <div class="page-content">
@@ -21,8 +23,12 @@
             {% block main_content %}{% endblock main_content %}
         </main>
     </div>
+    {% include "components/modal_confirmacao.html" %}
+
 {% endblock content %}
 
+
 {% block extra_js %}
+<script src="{% static 'operation/js/modal.js' %}"></script>
     <script src="{% static "js/script_sidebar.js" %}"></script>
 {% endblock extra_js %}

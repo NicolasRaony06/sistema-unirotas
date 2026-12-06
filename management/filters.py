@@ -48,7 +48,7 @@ class CityFilter(django_filters.FilterSet):
     )
     manager = django_filters.ModelChoiceFilter(
         field_name='gestor',
-        queryset=User.objects.filter(role=UserRole.MANAGER),
+        queryset=PersonelProfile.objects.filter(user__role=UserRole.MANAGER),
         label='Gestor',
         empty_label='Todos'
     )

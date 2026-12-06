@@ -1,5 +1,9 @@
+import random
+
 from django.shortcuts import render, redirect
-from .forms import LoginForm, ChangePassword, AvatarForm
+
+from notifications.models import NotficationsType, Notification, NotificationUser
+from .forms import ConfirmPerson, LoginForm, ChangePassword, AvatarForm, ResetPasswordForm
 from .models import User
 from django.contrib.auth import authenticate, login, update_session_auth_hash
 from django.core.cache import cache
@@ -9,7 +13,8 @@ from django.views.decorators.http import require_POST
 from .handlers import *
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.http import HttpResponse
-
+from .decorators import unloged_required
+from django.contrib.auth import views as auth_views
 # Create your views here.
 
 LOGIN_THRESHOLD = 10
@@ -19,10 +24,11 @@ def _attempts_key(request, email):
     ip = request.META.get("REMOTE_ADDR", "")
     return f"login_attempts_{ip}_{(email or '').lower().strip()}"
 
-
+@unloged_required
 def signin(request):
     if request.method == "POST":
         form_login = LoginForm(request.POST)
+        print()
         if form_login.is_valid():
             data = form_login.cleaned_data
             chave = _attempts_key(request, data.get("email"))
@@ -35,10 +41,14 @@ def signin(request):
                 username=data.get("email"), 
                 password=data.get("password")
             )
-            
+
             if valid_user is not None:
                 cache.delete(chave)
                 login(request, valid_user)
+
+                if request.POST.get("remember") != "on":
+                    request.session.set_expiry(0)
+                    request.session.modified = True
 
                 next_url = request.GET.get('next')
                 role = valid_user.role
@@ -66,6 +76,7 @@ def signin(request):
         
     return render(request, "login.html", {'form_login': form_login})
 
+@unloged_required
 def signup_with_role(request, token):
     try:
         cache_data = get_invitation_data(token)
@@ -83,7 +94,7 @@ def signup_with_role(request, token):
 
     return handle_singup_render_based_on_role(request, invitation_data, cache_data)    
 
-@login_required(login_url=reverse_lazy('authentication:login'))
+@login_required()
 @require_POST
 def toggle_notification(request):
     if request.method == 'POST':
@@ -91,7 +102,9 @@ def toggle_notification(request):
         request.user.save()
     return redirect('authentication:settings')
 
-@login_required(login_url=reverse_lazy('authentication:login'))
+from notifications import service
+
+@login_required()
 def settings(request):
     if request.user.role == "STUDENT":
         city = request.user.student_profile.city
@@ -112,7 +125,7 @@ def settings(request):
         'institution': instituition
         })
 
-@login_required(login_url=reverse_lazy('authentication:login'))
+@login_required()
 def my_information(request):
     if request.user.role == "STUDENT":
         city = request.user.student_profile.city
@@ -134,7 +147,7 @@ def my_information(request):
         'change_avatar_form': AvatarForm()
     })
 
-@login_required(login_url=reverse_lazy('authentication:login'))
+@login_required()
 @require_POST
 def change_avatar(request):
     form = AvatarForm(request.POST, request.FILES)
@@ -147,7 +160,7 @@ def change_avatar(request):
             old_picture.delete(save=False)
     return redirect("authentication:my_information")
 
-@login_required(login_url=reverse_lazy('authentication:login'))
+@login_required()
 def change_password(request):
     if request.method == "POST":
         form = ChangePassword(request.POST, user=request.user)
@@ -164,18 +177,68 @@ def change_password(request):
         form = ChangePassword(user=request.user)
     return render(request, "change_password.html", {"form": form}) 
 
+class ResetPasswordFirst(auth_views.PasswordResetView):
+    template_name='registration/password_reset_form.html'
+    success_url=reverse_lazy('authentication:password_reset_done')
+    form_class = ResetPasswordForm
 
+    def form_valid(self, form):
+        opts = {
+            "use_https": self.request.is_secure(),
+            "token_generator": self.token_generator,
+            "request": self.request,
+        }
+        user = User.objects.filter(email=form.cleaned_data.get("email"), is_active=True).first()
+        if hasattr(user, "personel_profile"):
+            entity = user.personel_profile
+        else:
+            entity = user.student_profile
+        token = opts["token_generator"].make_token(user)
+        uid = get_uid(user.pk)
+        link = reverse_lazy("authentication:password_reset_confirm", kwargs={"uidb64":uid, "token": token})
+        link = self.request.build_absolute_uri(link)
+        if user.role in [UserRole.DRIVER, UserRole.STUDENT]:
+            service.send_notification(f"o usuario {user.full_name} esqueceu a senha", f"o usuario esqueceu a senha e é preciso que voce entre em contato enviando o link: {link} para o email: {user.email}", user, entity.city.gestor.user, NotficationsType.ALERT)
+        else:
+            service.send_notification(f"o usuario {user.full_name} esqueceu a senha", f"o usuario esqueceu a senha e é preciso que voce entre em contato enviando o link: {link} para o email: {user.email}", user, User.objects.filter(role=UserRole.ADMIN).all(), NotficationsType.ALERT)
+        self.request.session["foreget_password_email"] = user.email
+        form.save(**opts)
 
-"""
-ignore função teste para validação manual do registro, antes do merge remove-la de url e da view
-"""
-from . import service
+        return super().form_valid(form)
 
-def test(request):
-    email = request.GET.get("email")
-    if not email:
-        return HttpResponse("coloque um email ?email=")
-    higher_role_email = "keven@gmail.com"
-    invite = InviteDTO(higher_role_email, UserRole.MANAGER, email)
-    print(service.generate_elevated_signup_link(invite, request))
-    return HttpResponse("veja o terminal")
+from django.core.cache import cache
+class ResetDone(auth_views.PasswordResetDoneView):
+    template_name='registration/password_reset_done.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        numero_formatado = [random.randint(0, 9) for i in range(0, 6)].__str__().replace(" ","").replace(",", "").replace("[", "").replace("]", "")
+        context["verificador"] = numero_formatado
+        email:str = self.request.session.get("foreget_password_email")
+        if email:
+            cache.set(f"{email.strip()}-verification_code", numero_formatado, 86400)
+        else:
+            return redirect("password_reset")
+        return context
+
+class ConfirmReset(auth_views.PasswordResetConfirmView):
+    template_name='registration/password_reset_confirm.html'
+    success_url=reverse_lazy('authentication:password_reset_complete')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["form_validation"] = ConfirmPerson
+        return context
+
+    def post(self, request, *args, **kwargs):
+        form = ConfirmPerson(self.request.POST)
+        if form.is_valid():
+            email:str = self.request.session.get("forget_password_email")
+            if email:
+                if email.strip().lower() == form.cleaned_data.get("email").strip().lower():
+                    cache.delete(f"{form.cleaned_data.get('email')}-verification_code")
+                    return super().post(request, *args, **kwargs)
+        
+        context = self.get_context_data()
+        context["form_validation"] = form
+        return render(self.request, self.template_name, context)
