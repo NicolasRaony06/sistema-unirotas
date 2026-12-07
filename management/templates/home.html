@@ -28,7 +28,7 @@
             {% if request.user.role == 'ADMIN' %}
                 <div class="dashboard-header">
                     <h3>Linhas Recentes</h3>
-                    <a href="#rotas" class="see-more">Ver todas →</a>
+                    
                 </div>
                 <div class="dashboard-table-secondary">
                     <table>
@@ -67,15 +67,15 @@
             {% elif request.user.role == 'MANAGER' %}
                 <div class="dashboard-header">
 
-                    <h3>Linhas de {{request.user.municipio.nome}}</h3>
-                    <a href="#rotas" class="see-more">Ver todas →</a>
+                    <h3>Linhas Recentes</h3>
+                    {% comment %} <a href="#rotas" class="see-more">Ver todas →</a> {% endcomment %}
                 </div>
                 <div class="dashboard-table-secondary">
                     <table>
                         <thead>
                             <tr>
                                 <th>Nome</th>
-                                <th>Rota</th>
+                                {% comment %} <th>Rota</th> {% endcomment %}
                                 <th>Turno</th>
                                 <th>Motorista</th>
                                 <th>Alunos</th>
@@ -86,7 +86,7 @@
                             {% for linha in request.user.personel_profile.municipio.first.linhas.all %}
                                 <tr>
                                     <td>{{linha.nome}}</td>
-                                    <td>{{linha.linha_rota.count}}</td>
+                                    {% comment %} <td>{{linha.linha_rota.count}}</td> {% endcomment %}
                                     <td>{{linha.periodo}}</td>
                                     <td>{{linha.motorista.user.full_name}}</td>
                                     <td>N/A</td> <!--não da para pegar issso de forma consistente -->
@@ -104,7 +104,7 @@
                         </tbody>
                     </table>
 
-                    {% if not request.user.municipio.first.linhas.all %}
+                    {% if not request.user.personel_profile.municipio.first.linhas.all %}
                      <p class="dashboard-message">Nenhuma rota encontrada</p>
                      {% endif %}
 

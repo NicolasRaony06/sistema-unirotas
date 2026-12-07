@@ -34,15 +34,16 @@
                         <p>{{student.user.email}}</p>
                     </div>
                     <div class="dashboard-card-actions">
-                        <a href="#">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M12 20h9" />
-                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                            </svg>
-                            <span>Editar</span>
-                        </a>
+                        <div class="dashboard-card-actions">
+                            <a href="{% url 'management:detail_student' student.id %}">Ver mais</a> 
+                                        {% comment %} <a href="" > 
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M12 20h9" />
+                                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                                            </svg>Editar
+                                        </a> {% endcomment %}
                         {% if student.user.is_active == False %}
-                            <form action="#" method="post">
+                            <form action="" method="post">
                                 {% csrf_token %}
                                 <button type="submit" aria-label="Ativar">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
@@ -57,7 +58,7 @@
                                 </button>
                             </form>
                         {% else %}
-                            <form action="#" method="post">
+                            {% comment %} <form action="#" method="post">
                                 {% csrf_token %}
                                 <button type="submit" aria-label="Pausar">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -65,25 +66,26 @@
                                         <rect x="14" y="4" width="4" height="16" />
                                     </svg>
                                 </button>
-                            </form>
+                            </form> {% endcomment %}
                         {% endif %}
                     </div>
                 </div>
-            {% empty %}
-                {% if request.GET %}
-                    <p class="dashboard-message">Nenhum estudante encontrado para os filtros informados</p>
-                {% else %}
-                    <p class="dashboard-message">Nenhum estudante cadastrado</p>
-                {% endif %}
-            {% endfor %}
-        </section>
-        {% include "partials/_filter.html" %}
-    </div>
-    {% if qrcode_link %}
-        {% include "partials/_qrcode_popup.html" %}
-    {% endif %}
-{% endblock main_content %}
+            
+                {% empty %}
+                    {% if request.GET %}
+                        <p class="dashboard-message">Nenhum estudante encontrado para os filtros informados</p>
+                    {% else %}
+                        <p class="dashboard-message">Nenhum estudante cadastrado</p>
+                    {% endif %}
+                {% endfor %}
+            </section>
+            {% include "partials/_filter.html" %}
+        </div>
+        {% if qrcode_link %}
+            {% include "partials/_qrcode_popup.html" %}
+        {% endif %}
+    {% endblock main_content %}
 
-{% block extra_js %}
-        <script src="{% static "js/script_qrcode_popup.js" %}"></script>
-{% endblock extra_js %}
+    {% block extra_js %}
+            <script src="{% static "js/script_qrcode_popup.js" %}"></script>
+    {% endblock extra_js %}

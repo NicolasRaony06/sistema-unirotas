@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static "css/detail_manager.css" %}">
+    <title>Detalhes</title>
+
+   
+</head>
+<body>
+
+    <section class="card-gestor">
+
+        <div class="topo">
+            <div class="foto">
+                <img src="{{ student.user.avatar_url }}" alt="Foto do Gestor">
+            </div>
+            <div>
+                <strong>{{ student.user.full_name }}</strong>
+            </div>
+        </div>
+
+        <h2>Dados pessoais</h2>
+        <div class="info"><span>Nome</span><strong>{{ student.user.first_name }}</strong></div>
+        <div class="info"><span>Sobrenome</span><strong>{{ student.user.last_name }}</strong></div>
+        <div class="info"><span>E-mail</span><strong>{{ student.user.email }}</strong></div>
+        <div class="info"><span>Data de nascimento</span><strong>{{ student.user.birth_date|date:'d/m/Y' }}</strong></div>
+        <h2>Dados Acadêmicos</h2>
+        <div class="info"><span>Instituição</span><strong>{{ student.institution }}</strong></div>
+        <div class="info"><span>Curso</span><strong>{{ student.course }}</strong></div>
+        <div class="info"><span>Período</span><strong>{{ student.period }}</strong></div>
+        <h2>Informações da conta</h2>
+        <div class="info"><span>Município</span><strong>{{ student.city }}</strong></div>
+        <div class="info"><span>Conta criada em</span><strong>{{ student.user.date_joined|date:'d/m/Y' }}</strong></div>
+        <div class="info"><span>Último acesso</span><strong>{{ student.user.last_login|date:'d/m/Y H:i'|default:'Nunca acessou' }}</strong></div>
+
+        <div class="acoes">
+            <a class="btn-voltar" href="{% url 'management:view_students' %}">Voltar para estudantes</a>
+        </div>
+
+    </section>
+
+</body>
+</html>

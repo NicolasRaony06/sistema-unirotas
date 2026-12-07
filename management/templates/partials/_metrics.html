@@ -19,7 +19,7 @@
                         <circle cx="18" cy="6" r="3"></circle>
                     </svg>
                 </span>
-                <h4>GESTORES <span>4</span></h4>
+                <h4>GESTORES <span>{{total_gestores}}</span></h4>
                 <span class="badge-count">+5 este mês</span>
             </div>
             <div>
@@ -29,7 +29,7 @@
                         <path d="M6 12v4c3 3 9 3 12 0v-4M21 10v6"></path>
                     </svg>
                 </span>
-                <h4>ESTUDANTES CADASTRADOS <span>0</span></h4>
+                <h4>ESTUDANTES CADASTRADOS <span>{{estudantes}}</span></h4>
                 <span class="badge-count">+1 este mês</span>
             </div>
         {% else %}
@@ -57,14 +57,17 @@
             </div>
             <div>
                 <span class="icon-badge">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="9" cy="7" r="4"></circle>
-                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                    </svg>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M3 3h18v3H3z" />
+                                <path d="M4 6v14" />
+                                <path d="M20 6v14" />
+                                <path d="M8 12h8" />
+                                <path d="M8 12v5" />
+                                <path d="M16 12v5" />
+                            </svg>
                 </span>
-                <h4>CONFIRMADOS HOJE <span>34</span></h4>
+                <h4>PARADAS <span>{{paradas}}</span></h4>
                 <span class="badge-count">+18 este mês</span>
             </div>
         {% endif %}

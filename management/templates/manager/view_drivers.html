@@ -9,6 +9,7 @@
 {% endblock header %}
 
 {% block main_content %}
+
     <div class="dashboards">
         <section class="dashboard">
             <div class="dashboard-header">
@@ -25,7 +26,7 @@
                     </span>
                     <div class="dashboard-card-info">
                         <div>
-                            <p>{{driver.user.personel_profile.city}}</p>
+                            <p>{{driver.city}}</p>
                             {% if driver.user.is_active %}
                                 <span class="badge-status active">Ativo</span>
                             {% else %}
@@ -52,6 +53,10 @@
                                 </button>
                             </form>
                         {% else %}
+                                            <a href="{% url 'management:detail_driver' driver.id%}">
+                       
+                            <span>Ver mais</span>
+                        </a>
                             <form action="{% url 'management:deactivate_driver' driver.id %}" method="post">
                                 {% csrf_token %}
                                 <button type="submit" aria-label="Pausar">
@@ -62,7 +67,7 @@
                                 </button>
                             </form>
                             <form id="remover-driver-{{ driver.user.id }}" action= "{% url "management:delete_driver" driver.user.id %}" method="post">
-                                    {% csrf_token %}
+                                        {% csrf_token %}
                                     <button type="button" aria-label="Remover" onclick="abrirModal(
                                         'Remover motorista?',
                                         'Tem certeza de que deseja remover {{ driver.user.full_name }}? Essa ação não poderá ser desfeita.',
@@ -75,50 +80,30 @@
                                         document.getElementById('remover-driver-{{ driver.user.id }}').submit();
                                     };
                                     return false;">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
-                                        <path d="M0 0h24v24H0z" fill="none" />
-                                        <path fill="currentColor"
-                                            d="M6 7H5v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7zm10.618-3L15 2H9L7.382 4H3v2h18V4z" />
-                                    </svg>
-                                </button>
-                            </form>
-                            {% comment %} <button type="button" aria-label="Remover" id="formDeleteBtn">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
-                                    <path d="M0 0h24v24H0z" fill="none" />
-                                    <path fill="currentColor"
-                                        d="M6 7H5v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7zm10.618-3L15 2H9L7.382 4H3v2h18V4z" />
-                                </svg>
-                            </button>
-                            <dialog class="form-popup" id="formPopup">
-                                <div class="form-popup-content">
-                                    <h2>Confirmar exlusão</h2>
-                                    <p>Você tem certeza que deseja excluir?</p>
-                                    <form action="{% url "management:delete_driver" driver.user.id %}" method="post">
-                                        {% csrf_token %}
-                                        <button type="button" id="cancel">Cancelar</button>
-                                        <button type="submit" id="confirm">Confirmar</button>
-                                    </form>
-                                </div>
-                            </dialog> {% endcomment %}
-                        {% endif %}
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                                            <path d="M0 0h24v24H0z" fill="none" />
+                                            <path fill="currentColor"
+                                                d="M6 7H5v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7zm10.618-3L15 2H9L7.382 4H3v2h18V4z" />
+                                        </svg>
+                            {% endif %}
+                        </div>
                     </div>
-                </div>
-            {% empty %}
-                {% if request.GET %}
-                    <p class="dashboard-message">Nenhum motorista encontrado para os filtros informados.</p>
-                {% else %}
-                    <p class="dashboard-message">Nenhum motorista cadastrado</p>
-                {% endif %}
-            {% endfor %}
-        </section>
-        {% include "partials/_filter.html" %}
-    </div>
-    {% if qrcode_link %}
-        {% include "partials/_qrcode_popup.html" %}
-    {% endif %}
-{% endblock main_content %}
+                {% empty %}
+                    {% if request.GET %}
+                        <p class="dashboard-message">Nenhum motorista encontrado para os filtros informados.</p>
+                    {% else %}
+                        <p class="dashboard-message">Nenhum motorista cadastrado</p>
+                    {% endif %}
+                {% endfor %}
+            </section>
+            {% include "partials/_filter.html" %}
+        </div>
+        {% if qrcode_link %}
+            {% include "partials/_qrcode_popup.html" %}
+        {% endif %}
+    {% endblock main_content %}
 
-{% block extra_js %}
-        <script src="{% static "js/script_qrcode_popup.js" %}"></script>
-        <script src="{% static "js/script_form_popup.js" %}"></script>
-{% endblock extra_js %}
+    {% block extra_js %}
+            <script src="{% static "js/script_qrcode_popup.js" %}"></script>
+            <script src="{% static "js/script_form_popup.js" %}"></script>
+    {% endblock extra_js %}

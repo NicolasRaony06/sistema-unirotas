@@ -64,7 +64,9 @@ urlpatterns = [
     path('invite-manager', invite_manager, name="invite_manager"),
     path('edit-manager/<int:manager_id>', edit_manager, name="edit_manager"),
     # path('adicionar-municipio',adicionar_municipio,name='adicionar-municipio'),
-    path('detail-manager/<int:manager_id>',detail_manager,name="detail_manager"),
+    path('detail-manager/<int:manager_id>',ManagerDetailView.as_view(),name="detail_manager"),
+    path('detail-student/<int:student_id>',StudentDetailView.as_view(),name="detail_student"),
+    path('detail-driver/<int:driver_id>',DriverDetailView.as_view(),name="detail_driver"),
     path('configuracoes/',configuracoes,name='configuracoes'),
 
 ]
