@@ -2,6 +2,7 @@ from datetime import timedelta
 import math
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
+from operation.forms import NotificationForm
 from operation.models import Viagem, UsuarioDaViagem, Linha, ViagemParada
 from management.models import TrechoViagem, Rota
 from django.contrib import messages
@@ -12,6 +13,8 @@ from authentication.models import UserRole
 from django.db import IntegrityError
 from metrics import service
 from metrics.data_type import LastStopDTO, RouteDTO
+from notifications import service as notification_service
+from notifications.models import NotficationsType
 #Viagem
 from authentication.decorators import role_required
 
@@ -53,6 +56,25 @@ def lista_viagens(request):
         'lista_rotas': lista_rotas,
     }
     return render(request, 'lista_viagens.html', context)
+
+
+@login_required()
+@role_required(UserRole.DRIVER)
+def send_driver_notification(request, trip_id):
+    if request.method == "POST":
+        form = NotificationForm(request.POST)
+        if form.is_valid():
+            trip = Viagem.objects.filter(pk=trip_id).first()
+            notification_service.send_notification(
+                title=form.cleaned_data.get("titulo"),
+                message=form.cleaned_data.get("texto"),
+                sender=request.user,
+                recipient=trip,
+                NotficationsType.TRIP_STARTED 
+            )
+            return redirect("")
+    else:
+        return redirect("")
 
 @login_required()
 @role_required([UserRole.DRIVER, UserRole.STUDENT])
