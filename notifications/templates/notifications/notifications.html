@@ -6,24 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Perfil - UniRota</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    {% if request.user.role == "ADMIN" or request.user.role == "MANAGER"%}
-    <link rel="stylesheet" href="{% static 'styles/notifications_personel.css' %}" />
-    {%else%}
     <link rel="stylesheet" href="{% static "styles/notifications_student.css" %}">
-    {% endif %}
 </head>
 <body>
     <div class="page-content">
     <main class="app-shell">
-    {% if request.user.role == "ADMIN" or request.user.role == "MANAGER"%}
-            {% include "partials/_sidebar.html" %}
-    {%endif%}
-    
         <section class="workspace">
-
-
-
             <main>
                 <div class="mobile-container">
                     <header class="notifications-header-ref">
@@ -41,7 +29,6 @@
                             </button>
                         </div>
                     </header>
-
                     <div class="notifications-list-ref">
                         {% for notification, seen in notifications%}
                             <div class="notifications">
@@ -87,8 +74,6 @@
         </section>
         
     </main>
-
-    
     </div>
     {% if request.user.role == "STUDENT" or request.user.role == "DRIVER" %}
         {% include "_nav_bar.html"%} 

@@ -387,7 +387,6 @@ def register_bus(request):
             city =  request.user.personel_profile.city
             bus.city = city
             bus.save()
-
             return redirect('management:view_buses')
 
         #messages.error(request, "Ocorreu um erro ao tentar cadastrar o ônibus. Tente novamente.")

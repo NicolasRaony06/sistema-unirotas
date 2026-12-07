@@ -12,7 +12,11 @@ def notifications(request):
     for notification in notifications:
         not_obj = notification.notification_user.filter(recipient=request.user).first() if notification.notification_user.filter(recipient=request.user).first() else notification.notification_trip.filter(trip__usuarios__estudante__user=request.user).first()
         cleaned_not.append([not_obj, notification.is_seen(request.user)])
-    return render(request, "notifications/notifications.html", {"notifications": cleaned_not, "now": timezone.now()})
+    if user.role in ("ADMIN", "MANAGER"):
+        template = "notifications/notifications_management.html"
+    else:
+        template = "notifications/notifications.html"
+    return render(request, template, {"notifications": cleaned_not, "now": timezone.now()})
 
 @login_required()
 def mark_as_seen(request):

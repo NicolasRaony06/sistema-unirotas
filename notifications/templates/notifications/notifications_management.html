@@ -1,0 +1,68 @@
+{% extends "base_home.html" %}
+{% load static %}
+
+{% block title %}Notificações | {% if request.user.role == 'ADMIN' %}Admin{% else %}Gestor{% endif %}{% endblock title %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'styles/notifications_personel.css' %}">
+{% endblock extra_css %}
+
+{% block header %}
+    <h1>Notificações</h1>
+    <p>Acompanhe os alertas e atualizações do sistema</p>
+{% endblock header %}
+
+{% block main_content %}
+<div class="notif-panel">
+    <div class="notif-content">
+        <div class="notif-actions">
+            <form method="post" action="{% url 'notifications:mark_as_seen' %}">
+                {% csrf_token %}
+                <button type="submit" class="notif-btn">
+                    <i class="fa-solid fa-eye"></i>
+                    Marcar todas como lidas
+                </button>
+            </form>
+            <button type="button" class="notif-btn">
+                <i class="fa-solid fa-sliders"></i>
+                Filtrar
+            </button>
+        </div>
+
+        <div class="notif-list">
+            {% for notification, seen in notifications %}
+                <div class="notif-card {% if not seen %}is-unread{% endif %}">
+                    <div class="notif-main">
+                        <span class="notif-icon {% if notification.notification.notification_type == 'ALERT' %}is-alert{% endif %}">
+                            {% if notification.notification.notification_type == "ALERT" %}
+                                <i class="fa-solid fa-circle-exclamation"></i>
+                            {% elif notification.notification.notification_type == "NOTICE" %}
+                                <i class="fa-solid fa-bus"></i>
+                            {% else %}
+                                <i class="fa-regular fa-flag"></i>
+                            {% endif %}
+                        </span>
+
+                        <div>
+                            <h2 class="notif-title">{{ notification.notification.title }}</h2>
+                            <p class="notif-description">{{ notification.notification.body }}</p>
+                        </div>
+                    </div>
+
+                    <div class="notif-status">
+                        <p class="tempo">{{ notification.notification.sent_at }}</p>
+                        {% if not seen %}<span class="notif-dot"></span>{% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="notif-empty">
+                    <i class="fa-regular fa-bell-slash"></i>
+                    <p>Nenhuma notificação por enquanto</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+   </div>
+{% endblock main_content %}
