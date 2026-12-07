@@ -3,7 +3,9 @@ from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.utils import timezone
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy, reverse
+from django.views.generic import *
 from datetime import datetime
 from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
 from django.db.models import Q
@@ -41,9 +43,7 @@ def home(request):
         request.session[f"last_metric_student"] = total_estudantes
         metricas = [[total_municipios, total_municipios - last_municipios], [total_gestores, total_gestores - last_gestores], [total_estudantes, total_estudantes - last_estudantes]]
     else:
-        if  request.user.personel_profile.city is None:
-            return render(request, 'manager/index.html')
-        
+ 
         total_usuarios = UsuarioDaViagem.objects.filter(viagem__rota__linha__in=Linha.objects.filter(city=request.user.personel_profile.city).all()).all().count()
         total_onibus = Bus.objects.filter(city=request.user.personel_profile.city).all().count()
         last_usuarios = request.session.get("last_trip_user", 0)
@@ -54,11 +54,13 @@ def home(request):
         metricas = [[total_usuarios, total_usuarios - last_usuarios], [total_onibus, total_onibus - last_onibus], [operando, 0]]
 
     context = {
+        'paradas':BusStop.objects.all().count(),
+        'total_gestores':PersonelProfile.objects.filter(user__role="MANAGER").all().count(),
         'metricas': metricas,
         'linhas': Linha.objects.all(),
         'motoristas':PersonelProfile.objects.filter(user__role=UserRole.DRIVER).count(),
         'onibus': Bus.objects.all().count(),
-        'estudantes':PersonelProfile.objects.filter(user__role=UserRole.STUDENT).count(),
+        'estudantes':StudentProfile.objects.filter(user__role=UserRole.STUDENT).count(),
         'municipios': Municipio.objects.all().count(),
         'full_name' : request.user.full_name,
         'data': timezone.now(),
@@ -106,6 +108,12 @@ def criar_municipio(request):
 
             if municipio.gestor:
                 municipio.ofertado_pelo_sistema = True
+                municipio.gestor.city = municipio
+
+            with transaction.atomic():
+                municipio.save()
+                if municipio.gestor:
+                    municipio.gestor.save()
 
             municipio.save()
             messages.success(request, "Município cadastrado com sucesso.")
@@ -914,26 +922,38 @@ def edit_manager(request, manager_id):
     form = EditManager(instance=manager)
     return render(request, "admin/edit_manager.html", {"form": form})
 
-@login_required()
-@role_required(UserRole.ADMIN)
-def detail_manager(request,manager_id):
-    manager = get_object_or_404(PersonelProfile, id=manager_id, user__role=UserRole.MANAGER)
-    if request.method == 'POST':
-        form = ManagerForm(request.POST,instance=manager.user)
-        form2 = EditManager(request.POST,instance=manager)
-        if form.is_valid():
-            form.save()
-            return redirect("management:gestores")
-    else:
-        form = ManagerForm(instance=manager.user)
-        form2 = EditManager(instance=manager)
 
-    return render(request,"admin/detail_manager.html",{'form':form,'form2':form2,'manager':manager})
+class ManagerDetailView(LoginRequiredMixin,DetailView):
+  model = PersonelProfile
+  template_name = "admin/detail_manager.html"
+  context_object_name = "manager"
 
-@login_required()
-@role_required(UserRole.STUDENT)
-def detail_student(request,student_id):
-    ...
+  def get_object(self, queryset=None):
+    manager_id = self.kwargs.get("manager_id")
+    return get_object_or_404(
+        PersonelProfile, id=manager_id, user__role=UserRole.MANAGER
+    )
+class DriverDetailView(LoginRequiredMixin,DetailView):
+  model = PersonelProfile
+  template_name = "manager/detail_driver.html"
+  context_object_name = "driver"
+
+  def get_object(self, queryset=None):
+    driver_id = self.kwargs.get("driver_id")
+    return get_object_or_404(
+        PersonelProfile, id=driver_id, user__role=UserRole.DRIVER
+    )
+
+class StudentDetailView(LoginRequiredMixin,DetailView):
+  model = StudentProfile
+  template_name = "manager/detail_student.html"
+  context_object_name = "student"
+
+  def get_object(self, queryset=None):
+    student_id = self.kwargs.get("student_id")
+    return get_object_or_404(
+        StudentProfile, id=student_id, user__role=UserRole.STUDENT
+    )
 
 
 @login_required()
