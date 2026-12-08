@@ -55,6 +55,7 @@ def lista_viagens(request):
         'concluidos': paradas_atual_feitas,
         'proxima_parada': proxima_parada,
         'lista_rotas': lista_rotas,
+        'form_notfication': NotificationForm()
     }
     return render(request, 'lista_viagens.html', context)
 
@@ -71,11 +72,11 @@ def send_driver_notification(request, trip_id):
                 message=form.cleaned_data.get("texto"),
                 sender=request.user,
                 recipient=trip,
-                NotficationsType.TRIP_STARTED 
+                not_type=NotficationsType.TRIP_STARTED
             )
-            return redirect("")
+            return redirect("lista_viagens")
     else:
-        return redirect("")
+        return redirect("lista_viagens")
 
 @login_required()
 @role_required([UserRole.DRIVER, UserRole.STUDENT])

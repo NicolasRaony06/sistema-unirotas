@@ -1,4 +1,4 @@
-from .views import lista_viagens, concluir_viagem, comecar_viagem, lista_alunos, lista_moderadores, definir_moderador, lista_linhas, index_aluno, alocar_aluno, cancelar_inscricao_na_viagem, alterar_presenca,lista_alunos_moderador, concluir_parada, cancelar_parada, iniciar_percurso_motorista, cancelar_viagem, pausar_viagem
+from .views import lista_viagens, concluir_viagem, comecar_viagem, lista_alunos, lista_moderadores, definir_moderador, lista_linhas, index_aluno, alocar_aluno, cancelar_inscricao_na_viagem, alterar_presenca,lista_alunos_moderador, concluir_parada, cancelar_parada, iniciar_percurso_motorista, cancelar_viagem, pausar_viagem, send_driver_notification
 from django.urls import path
 
 urlpatterns = [
@@ -20,5 +20,5 @@ urlpatterns = [
     path('aluno/home/cancelar', cancelar_inscricao_na_viagem, name='cancelar_inscricao_na_viagem'),
     path('aluno/home/alterar', alterar_presenca, name='alterar_presenca'),
     path('aluno/home/<int:viagem_id>/alunos/', lista_alunos_moderador, name='lista_alunos_moderador'),
-    
+    path('send_not/<int:trip_id>', send_driver_notification, name="notification_send")
 ]
