@@ -3,6 +3,7 @@ from .models import Bus, Municipio, BusStop, Institution, Linha, Rota, TrechoVia
 from authentication.models import PersonelProfile, UserRole, User
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
+from decimal import Decimal, InvalidOperation
 
 class BusForm(forms.ModelForm):
     class Meta:
@@ -88,10 +89,27 @@ class RotaForm(forms.ModelForm):
         fields = ['nome','direcao','onibus']
 
 class TrechoViagemForm(forms.ModelForm):
+    distancia_km = forms.CharField(label='Distância (km)')
+
     class Meta:
         model = TrechoViagem
         fields = ['parada_inicio','parada_fim','ordem','distancia_km']
 
+    def clean_distancia_km(self):
+        valor = self.cleaned_data['distancia_km'].strip().replace(' ', '')
+        valor = valor.replace(',', '.')
+
+        try:
+            distancia = Decimal(valor)
+        except (InvalidOperation, ValueError):
+            raise forms.ValidationError('Informe uma distância numérica válida.')
+
+        if not distancia.is_finite():
+            raise forms.ValidationError('Informe uma distância numérica válida.')
+        if distancia <= 0:
+            raise forms.ValidationError('A distância deve ser maior que zero.')
+
+        return distancia
 
 class BaseInviteForm(forms.Form):
     email = forms.EmailField(widget=forms.EmailInput(attrs={

@@ -771,7 +771,7 @@ def ativar_linha(request, id):
 @login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def criar_linha(request):
-    list_forms = []
+    trecho_errors = []
     if request.method == 'POST':
         linha_form = LinhaForm(request.POST,prefix='linha')
         rota_form = RotaForm(request.POST,prefix='Ida')
@@ -779,8 +779,26 @@ def criar_linha(request):
 
         if not linha_form.is_valid():
             print("ERROS DO FORMULÁRIO:", linha_form.errors)
-        
-        if (linha_form.is_valid() and rota_form.is_valid()) and (not rota_voltaform.has_changed() or rota_voltaform.is_valid()):
+
+        ordens = request.POST.getlist('trecho_ordem')
+        inicios = request.POST.getlist('trecho_parada_inicio')
+        fins = request.POST.getlist('trecho_parada_fim')
+        distancias = request.POST.getlist('trecho_distancia_km')
+
+        trecho_forms = []
+        for ordem, inicio, fim, distancia in zip(ordens, inicios, fins, distancias):
+            trecho_form = TrechoViagemForm({
+                'parada_inicio': inicio,
+                'parada_fim': fim,
+                'ordem': ordem,
+                'distancia_km': distancia,
+            })
+            if not trecho_form.is_valid():
+                for field_errors in trecho_form.errors.values():
+                    trecho_errors.extend(str(error) for error in field_errors)
+            trecho_forms.append(trecho_form)
+
+        if (linha_form.is_valid() and rota_form.is_valid()) and (not rota_voltaform.has_changed() or rota_voltaform.is_valid()) and not trecho_errors:
 
             with transaction.atomic():
                 linha = linha_form.save(commit=False)
@@ -792,31 +810,18 @@ def criar_linha(request):
                 Ida.linha = linha
                 Ida.save()
 
+                Volta = None
                 if rota_voltaform.has_changed():
                     Volta = rota_voltaform.save(commit=False)
                     Volta.linha = linha
                     Volta.save()
 
-            ordens = request.POST.getlist('trecho_ordem')
-            inicios = request.POST.getlist('trecho_parada_inicio')
-            fins = request.POST.getlist('trecho_parada_fim')
-            distancias = request.POST.getlist('trecho_distancia_km')
+                for trecho_form in trecho_forms:
+                    trecho = trecho_form.save(commit=False)
+                    trecho.rota = Ida
+                    trecho.save()
 
-            if not ordens or not inicios or not fins or not distancias:
-                pass
-
-            for ordem, inicio, fim, distancia in zip(ordens, inicios, fins, distancias):
-
-                trecho = TrechoViagem.objects.create(
-                    rota=Ida,
-                    ordem=ordem,
-                    parada_inicio_id=inicio,
-                    parada_fim_id=fim,
-                    distancia_km=distancia,
-                )
-
-                
-                if Volta is not None:
+                    if Volta is not None:
                         t_existentes = TrechoViagem.objects.filter(rota=Volta)
                         for t in t_existentes:
                             t.ordem += 1
@@ -835,11 +840,11 @@ def criar_linha(request):
 
     cidades_relacionadas = []
     cidades_relacionadas = request.user.personel_profile.city.municipios_relacionados.all()
-    motoristas = PersonelProfile.objects.filter(user__role=UserRole.DRIVER, city=request.user.personel_profile.city, user__is_active=True,)
+    motoristas = PersonelProfile.objects.filter(user__role=UserRole.DRIVER, city=request.user.personel_profile.city, user__is_active=True,) 
     instituicoes = Institution.objects.filter(city__in=cidades_relacionadas)
     onibus = Bus.objects.filter(city=request.user.personel_profile.city)
     paradas = BusStop.objects.filter(city__in=cidades_relacionadas)
-    contexto = {'linha_form': linha_form,'rota_form':rota_form,'instituicoes':instituicoes,'rota_voltaform':rota_voltaform,'motoristas':motoristas,'onibus':onibus,'paradas':paradas}
+    contexto = {'linha_form': linha_form,'rota_form':rota_form,'instituicoes':instituicoes,'rota_voltaform':rota_voltaform,'motoristas':motoristas,'onibus':onibus,'paradas':paradas,'trecho_errors':trecho_errors}
     return render(request, 'manager/criar_linha.html', contexto)
 
 
