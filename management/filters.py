@@ -22,7 +22,10 @@ PERIOD_CHOICES = (
 )
 
 class BaseNameActiveFilter(django_filters.FilterSet):
-    name = django_filters.CharFilter(lookup_expr='icontains', label='Nome')
+    name = django_filters.CharFilter(
+        lookup_expr='icontains', 
+        label='Nome',
+    )
     is_active = django_filters.ChoiceFilter(
         choices = ACTIVE_STATUS_CHOICES,
         label='Status',
@@ -33,12 +36,14 @@ class CityFilter(django_filters.FilterSet):
     name = django_filters.CharFilter(
         field_name='nome',
         lookup_expr='icontains',
-        label='Nome'
+        label='Nome',
+        widget=forms.TextInput(attrs={'placeholder': 'Ex: São Miguel'})
     )
     ibge_code = django_filters.CharFilter(
         field_name='codigo_ibge',
         lookup_expr='icontains',
-        label='Código ibge'
+        label='Código ibge',
+        widget=forms.TextInput(attrs={'placeholder': 'Ex: 2409407'})
     )
     oferted_by_system = django_filters.ChoiceFilter(
         field_name='ofertado_pelo_sistema',
@@ -63,16 +68,26 @@ class CityFilter(django_filters.FilterSet):
             self.filters.pop('manager', None)
 
 class BusFilter(BaseNameActiveFilter, django_filters.FilterSet):
-    license_plate = django_filters.CharFilter(lookup_expr='icontains', label='Placa')
+    license_plate = django_filters.CharFilter(
+        lookup_expr='icontains', 
+        label='Placa',
+        widget=forms.TextInput(attrs={'placeholder': 'Ex: ABC-1234'})
+    )
     min_capacity = django_filters.NumberFilter(
         field_name='capacity',
         lookup_expr='gte',
-        label='Capacidade mínima'
+        label='Capacidade mínima',
+        widget=forms.NumberInput(attrs={'placeholder': 'Ex: 36'})
     )
     
     class Meta:
         model = Bus
         fields = []
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        name_filter = self.filters.get('name')
+        name_filter.extra['widget'] = forms.TextInput(attrs={'placeholder': 'Ex: Ônibus 001'})
 
 class BusStopFilter(BaseNameActiveFilter, django_filters.FilterSet):
     city = django_filters.ModelChoiceFilter(
@@ -85,6 +100,11 @@ class BusStopFilter(BaseNameActiveFilter, django_filters.FilterSet):
         model = BusStop
         fields = []
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        name_filter = self.filters.get('name')
+        name_filter.extra['widget'] = forms.TextInput(attrs={'placeholder': 'Ex: Biblioteca'})
+
 class InstitutionFilter(BaseNameActiveFilter, django_filters.FilterSet):
     city = django_filters.ModelChoiceFilter(
         queryset=Municipio.objects.none(),
@@ -96,11 +116,17 @@ class InstitutionFilter(BaseNameActiveFilter, django_filters.FilterSet):
         model = Institution
         fields = []
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        name_filter = self.filters.get('name')
+        name_filter.extra['widget'] = forms.TextInput(attrs={'placeholder': 'Ex: IFRN'})
+
 class BaseUserFilter(django_filters.FilterSet):
     name = django_filters.CharFilter(
         field_name='user__full_name',
         lookup_expr='icontains', 
-        label='Nome'
+        label='Nome',
+        widget=forms.TextInput(attrs={'placeholder': 'Ex: Emilly'})
     )
     is_active = django_filters.ChoiceFilter(
         field_name='user__is_active',
@@ -111,7 +137,8 @@ class BaseUserFilter(django_filters.FilterSet):
     email = django_filters.CharFilter(
         field_name='user__email',
         lookup_expr='icontains',
-        label='Email'
+        label='Email',
+        widget=forms.TextInput(attrs={'placeholder': 'Ex: email@dominio.com'})
     )
 
 class PersonnelFilter(BaseUserFilter, django_filters.FilterSet):
@@ -141,13 +168,7 @@ class StudentFilter(BaseUserFilter, django_filters.FilterSet):
         model = StudentProfile
         fields = []
 
-class LineFilter(django_filters.FilterSet):
-    name = django_filters.CharFilter(field_name='nome', lookup_expr='icontains', label='Nome')
-    is_active = django_filters.ChoiceFilter(
-        choices = ACTIVE_STATUS_CHOICES,
-        label='Status',
-        empty_label ='Todos'
-    )
+class LineFilter(BaseNameActiveFilter, django_filters.FilterSet):
     city = django_filters.ModelChoiceFilter(
         queryset=Municipio.objects.none(),
         label='Município',
@@ -177,6 +198,12 @@ class LineFilter(django_filters.FilterSet):
         model = Linha
         fields = []
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        name_filter = self.filters.get('name')
+        name_filter.field_name = 'nome'
+        name_filter.extra['widget'] = forms.TextInput(attrs={'placeholder': 'Ex: Linha 001'})
+        
     def filter_by_period(self, queryset, name, value):
         morning = datetime.time(6, 0)
         afternoon = datetime.time(12, 0)
