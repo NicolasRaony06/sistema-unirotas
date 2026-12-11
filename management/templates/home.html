@@ -35,6 +35,7 @@
                         <thead>
                             <tr>
                                 <th>Nome</th>
+                                <th>Cidade</th>
                                 <th>Turno</th>
                                 <th>Motorista</th>
                                 <th>Instituições</th>
@@ -45,6 +46,7 @@
                             {% for linha in linhas %}
                                 <tr>
                                     <td>{{linha.nome}}</td>
+                                    <td>{{linha.city}}</td>
                                     <td>{{linha.periodo}}</td>
                                     <td>{{linha.motorista.user}}</td>
                                     <td>{{linha.instituicoes_ofertadas.count}}</td>
@@ -105,13 +107,13 @@
                     </table>
 
                     {% if not request.user.personel_profile.municipio.first.linhas.all %}
-                     <p class="dashboard-message">Nenhuma rota encontrada</p>
+                     <p class="dashboard-message">Nenhuma linha encontrada</p>
                      {% endif %}
 
                 </div>
             {% endif %}
         </section>
-        <section class="dashboard-notifications">
+        {% comment %} <section class="dashboard-notifications">
             <div class="dashboard-notifications-header">
                 <h4>Notificações <span>2</span></h4>
                 <a href="#" class="see-more">Marcar lidas</a>
@@ -175,7 +177,7 @@
                 </div>
             </div>
             <a href="#">Ver todas as Noticações</a>
-        </section>
+        </section> {% endcomment %}
     </div>
 {% endblock main_content %}
 
