@@ -103,11 +103,18 @@
                 {% endif %}
 
             
-                <form method="post" action="{% url 'cancelar_inscricao_na_viagem' %}" onsubmit="return confirm('Cancelar sua inscrição nesta viagem?');">
+                <form method="post" action="{% url 'cancelar_inscricao_na_viagem' %}">
                     {% csrf_token %}
                     <input type="hidden" name="id_linha" value="{{ linha_selecionada.id }}">
                     <input type="hidden" name="id_viagem" value="{{ inscricao.viagem.id }}">
-                    <button type="submit" class="btn btn--text-danger btn--full">
+                    <button type="button" class="btn btn--text-danger btn--full"
+                            onclick="abrirModal(
+                                'Cancelar inscrição?',
+                                'Sua vaga nesta viagem será liberada.',
+                                'Sim, cancelar inscrição',
+                                'Manter inscrição',
+                                'danger',
+                                this.form)">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
                         Cancelar inscrição
                     </button>
