@@ -20,5 +20,5 @@ urlpatterns = [
     path('aluno/home/cancelar', cancelar_inscricao_na_viagem, name='cancelar_inscricao_na_viagem'),
     path('aluno/home/alterar', alterar_presenca, name='alterar_presenca'),
     path('aluno/home/<int:viagem_id>/alunos/', lista_alunos_moderador, name='lista_alunos_moderador'),
-    path('send_not/<int:trip_id>', send_driver_notification, name="notification_send")
+    path('send_not/<int:trip_id>/', send_driver_notification, name="notification_send")
 ]

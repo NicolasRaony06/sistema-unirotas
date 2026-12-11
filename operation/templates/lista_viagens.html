@@ -258,7 +258,7 @@
 
         <h3 class="notif-modal__title" id="notif-modal-title">Nova Notificação</h3>
         <p class="notif-modal__message" id="notif-modal-message">Preencha os dados da notificação.</p>
-
+        {%if viagem%}
         <form method="post" action="{% url 'notification_send' viagem.pk %}" id="notif-modal-form">
             {% csrf_token %}
             {{ form_notfication.as_p }}
@@ -273,6 +273,7 @@
                 </button>
             </div>
         </form>
+        {%endif%}
     </div>
 </div>
 
