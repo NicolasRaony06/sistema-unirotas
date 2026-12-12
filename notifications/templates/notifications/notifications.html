@@ -4,94 +4,92 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Perfil - UniRota</title>
+    <title>Notificações - UniRota</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    {% if request.user.role == "ADMIN" or request.user.role == "MANAGER"%}
-    <link rel="stylesheet" href="{% static 'styles/notifications_personel.css' %}" />
-    {%else%}
-    <link rel="stylesheet" href="{% static "styles/notifications_student.css" %}">
+    <!-- CSS base do projeto (mantém a navbar funcionando igual às outras telas) -->
+    <link rel="stylesheet" href="{% static 'operation/css/style.css' %}">
+
+    {% if request.user.role == "ADMIN" or request.user.role == "MANAGER" %}
+        <link rel="stylesheet" href="{% static 'styles/notifications_personel.css' %}">
+    {% else %}
+        <link rel="stylesheet" href="{% static 'styles/notifications_student.css' %}">
     {% endif %}
 </head>
 <body>
-    <div class="page-content">
-    <main class="app-shell">
-    {% if request.user.role == "ADMIN" or request.user.role == "MANAGER"%}
+    <div class="app">
+        {% if request.user.role == "ADMIN" or request.user.role == "MANAGER" %}
             {% include "partials/_sidebar.html" %}
-    {%endif%}
-    
-        <section class="workspace">
+        {% endif %}
 
+        <main class="notifications-page">
+            <!-- Cabeçalho com título centralizado e ícones à direita -->
+            <header class="notifications-header">
+                <div class="notifications-header__spacer" aria-hidden="true"></div>
 
+                <h1 class="notifications-header__title">Notificações</h1>
 
-            <main>
-                <div class="mobile-container">
-                    <header class="notifications-header-ref">
-                        <h1>Notificações</h1>
-                        <div class="notifications-actions-ref">
-                            <form method="post" action="{% url "notifications:mark_as_seen" %}">
-                                {% csrf_token %}
-                                <button type="submit" class="action-icon-btn" title="Marcar tudo como lido">
-                                    <i class="fa-solid fa-eye" aria-hidden="true"> </i>
-                                </button>
-                            </form>
-                            <button type="button" class="filter-btn-ref">
-                                <i class="fa-solid fa-sliders" aria-hidden="true"></i>
-                                <span>Filtrar</span>
-                            </button>
-                        </div>
-                    </header>
+                <div class="notifications-actions">
+                    <form method="post" action="{% url 'notifications:mark_as_seen' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-icon-blue" title="Marcar tudo como lido" aria-label="Marcar tudo como lido">
+                            <i class="fa-solid fa-check-double"></i>
+                        </button>
+                    </form>
 
-                    <div class="notifications-list-ref">
-                        {% for notification, seen in notifications%}
-                            <div class="notifications">
-                                <div class="notification-flex-row">
-                                    <span class="decoration">
-                                        {% if notification.notification.notification_type == "DEFAULT" %}
-                                            <i class="fa-regular fa-flag" style="color: #FFFFFF;"></i>
-                                        {% elif notification.notification.notification_type == "NOTICE" %}
-                                            <i class='fas fa-bus' style="color: #FFFFFF;"></i>
-                                        {% elif notification.notification.notification_type == "ALERT" %}
-                                            <i class="fa-solid fa-circle-exclamation" style="color: #FFFFFF;"></i>
-                                        {%endif%}
-                                    </span>
-                                    
-                                    <div class="body">
-                                        <h2 class="title">
-                                            <b>{{notification.notification.title}}</b>
-                                        </h2>
-                                        <p class="description">
-                                            {{notification.notification.body}}
-                                        </p>
-                                    </div>
-                                </div>
-                                
-                                <span class="status">
-                                        <p class="tempo">{{notification.notification.sent_at}}</p>
-                                        {% if not seen%}
-                                        <i class="fa-solid fa-circle-dot" style="color: #3730a3; background-color: #3730a3; border-radius: 100%;"></i>
-                                        {%endif%}
-                                </span>
-                            </div>
-                        {% empty %}
-                            <div class="notifications-empty-ref">
-                                <i class="fa-regular fa-bell-slash"></i>
-                                <p>Nenhuma notificação por enquanto</p>
-                            </div>
-                        {%endfor%}
-                    </div>
+                    <button type="button" class="btn-pill-tonal">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>Filtrar</span>
+                    </button>
                 </div>
-                
-            </main>
-            
-        </section>
-        
-    </main>
+            </header>
 
-    
+            <!-- Lista de Notificações -->
+            <div class="notifications-list">
+                {% for notification, seen in notifications %}
+                    <article class="notification-card {% if not seen %}notification-card--unread{% endif %}">
+                        <div class="notification-card__icon notification-card__icon--{{ notification.notification.notification_type|lower }}">
+                            {% if notification.notification.notification_type == "DEFAULT" %}
+                                <i class="fa-regular fa-bell"></i>
+                            {% elif notification.notification.notification_type == "NOTICE" %}
+                                <i class="fa-solid fa-bus"></i>
+                            {% elif notification.notification.notification_type == "ALERT" %}
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            {% else %}
+                                <i class="fa-regular fa-bell"></i>
+                            {% endif %}
+                        </div>
+
+                        <div class="notification-card__content">
+                            <div class="notification-card__top">
+                                <h2 class="notification-card__title">{{ notification.notification.title }}</h2>
+                                <span class="notification-card__time">{{ notification.notification.sent_at|date:"H:i" }}</span>
+                            </div>
+                            <p class="notification-card__body">{{ notification.notification.body }}</p>
+                        </div>
+
+                        {% if not seen %}
+                            <span class="notification-card__dot" title="Não lida"></span>
+                        {% endif %}
+                    </article>
+                {% empty %}
+                    <div class="notifications-empty">
+                        <div class="notifications-empty__icon">
+                            <i class="fa-regular fa-bell-slash"></i>
+                        </div>
+                        <h2>Nenhuma notificação por enquanto</h2>
+                        <p>Quando houver avisos sobre sua rota ou viagem, eles aparecerão aqui.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </main>
+
+        {% if request.user.role == "STUDENT" or request.user.role == "DRIVER" %}
+            {% include "_nav_bar.html" %}
+        {% endif %}
     </div>
-    {% if request.user.role == "STUDENT" or request.user.role == "DRIVER" %}
-        {% include "_nav_bar.html"%} 
-    {%endif%}
 </body>
 </html>
