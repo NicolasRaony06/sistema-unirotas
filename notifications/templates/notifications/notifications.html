@@ -20,10 +20,11 @@
     {% endif %}
 </head>
 <body>
-    <div class="app">
-        {% if request.user.role == "ADMIN" or request.user.role == "MANAGER" %}
+    {% if request.user.role == "ADMIN" or request.user.role == "MANAGER" %}
             {% include "partials/_sidebar.html" %}
-        {% endif %}
+    {% endif %}
+    <div class="app">
+        
 
         <main class="notifications-page">
             <!-- Cabeçalho com título centralizado e ícones à direita -->
