@@ -135,6 +135,22 @@ body {
     white-space: nowrap;
 }
 
+.nav-icon-wrap {
+    position: relative;
+    display: inline-flex;
+}
+
+.nav-badge {
+    position: absolute;
+    top: -2px;
+    right: -3px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #F0483F;
+    border: 2px solid #ffffff;
+}
+
 /* 6 ou mais dias: o botão desce para uma linha própria */
 .route-select-card__meta--wrap {
     flex-wrap: wrap;
@@ -1514,6 +1530,45 @@ input[type='time']::-webkit-calendar-picker-indicator{
 }
 .app-modal--success .app-modal__icon-check {
     display: block;
+}
+
+.empty-routes {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 60vh;
+    padding: 32px 20px;
+    font-family: 'Manrope', system-ui, sans-serif;
+}
+
+.empty-routes__icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background-color: #eff6ff;
+    color: #1d5bd1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+
+.empty-routes h2 {
+    font-size: 17px;
+    font-weight: 800;
+    color: #03153F;
+    margin: 0 0 6px;
+}
+
+.empty-routes p {
+    font-size: 13px;
+    font-weight: 500;
+    color: #64748b;
+    line-height: 1.45;
+    max-width: 270px;
+    margin: 0;
 }
 
 /*==================================================
