@@ -29,11 +29,16 @@ body {
 
 .app {
     max-width: 430px;
-    margin: 0 auto;
     min-height: 100vh;
     background: var(--paper);
     display: flex;
     flex-direction: column;
+}
+
+@media (min-width: 430px){
+    .app{
+        margin: 0 auto;
+    }
 }
 
 .topbar { padding: 20px 20px 8px; text-align: center; }

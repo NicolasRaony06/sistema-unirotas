@@ -39,7 +39,6 @@ urlpatterns = [
     path('elevated/signup/<str:token>/', signup_with_role, name="elevated_signup"),
     path('logout/', LogoutView.as_view(next_page='authentication:login'), name='logout'),
     path('settings/', settings, name="settings"),
-    path('toggle_notification/', toggle_notification, name="toggle_notification"),
     path('my_informations/', my_information, name="my_information"),
     path('change_avatar/', change_avatar, name="change_avatar"),
     path('change_password/', change_password, name="change_password"),

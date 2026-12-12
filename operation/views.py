@@ -287,7 +287,7 @@ def lista_moderadores(request, viagem_id):
 def definir_moderador(request, usuario_viagem_id):
     now = timezone.localtime()
     date = now.date()
-    aluno_clicado = get_object_or_404(UsuarioDaViagem, pk=usuario_viagem_id, data__date=date)
+    aluno_clicado = get_object_or_404(UsuarioDaViagem, pk=usuario_viagem_id, viagem__data__date=date)
     viagem = aluno_clicado.viagem
     
     

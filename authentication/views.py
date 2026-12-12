@@ -94,14 +94,6 @@ def signup_with_role(request, token):
 
     return handle_singup_render_based_on_role(request, invitation_data, cache_data)    
 
-@login_required()
-@require_POST
-def toggle_notification(request):
-    if request.method == 'POST':
-        request.user.notifications = not request.user.notifications
-        request.user.save()
-    return redirect('authentication:settings')
-
 from notifications import service
 
 @login_required()
@@ -117,7 +109,6 @@ def settings(request):
         city = None
         instituition = None
     return render(request, "settings.html", {
-        'notifications': request.user.notifications,
         'full_name': request.user.full_name,
         'email': request.user.email,
         'profile_picture': request.user.profile_picture,

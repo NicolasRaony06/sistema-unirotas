@@ -58,7 +58,6 @@ class User(AbstractBaseUser, PermissionsMixin):
     )
     birth_date = models.DateField(null=True, blank=True)
 
-    notifications = models.BooleanField(default=True)
     profile_picture = models.ImageField(upload_to='avatars/', null=True, blank=True)
 
     is_active = models.BooleanField(default=True)

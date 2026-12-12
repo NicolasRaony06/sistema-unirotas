@@ -46,10 +46,12 @@
                                     <i class="fa-solid fa-map-marker-alt" style="color: #0047ab;"></i>
                                     {{ city }}
                                 </div>
+                                {% if institution %}
                                 <div class="institution">
                                     <i class="fa-solid fa-graduation-cap" style="color: #0047ab;"></i>
                                     {{ institution }}
                                 </div>
+                                {%endif%}
                             </div>
                         </div>
                     </div>
@@ -71,20 +73,6 @@
                             </div>
                             <i class="fa-solid fa-chevron-right" style="color: #94a3b8;"></i>
                         </a>
-
-                                <div class="option-box">
-                                    <i class="fa-solid fa-bell" style="color: #0047ab;"></i>
-                                    <div class="option-info">
-                                        <h2 class="option-title">Notificação push</h2>
-                                        <h3 class="option-details">Chegada, proximidade e atraso</h3>
-                                    </div>
-                                    <form method="post" action="{% url 'authentication:toggle_notification' %}">
-                                        {% csrf_token %}
-                                        <button type="submit" class="toggle-switch {% if request.user.notifications %}active{% endif %}">
-                                            <span class="slider"></span>
-                                        </button>
-                                    </form>
-                                </div>
                     </div>
                     
                     {% if not  request.user.role == "ADMIN" or request.user.role == "MANAGER"%}
