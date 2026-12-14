@@ -11,14 +11,15 @@
 {% block main_content %}
     {% comment %} {% include "partials/_metrics.html" %} {% endcomment %}
     
-    <section class="dashboard">
-        <div class="dashboard-header">
-            <h3>Lista de Gestores</h3>
-            <span class="badge-count">{{gestores.count}} registros</span>
-            <a href="{% url "management:invite_manager"%}" class="register-button">+ Novo Gestor</a>
-        </div>
-        <div class="dashboard-table">
-            <table>
+    <div class="dashboards">
+        <section class="dashboard">
+            <div class="dashboard-header">
+                <h3>Lista de Gestores</h3>
+                <span class="badge-count">{{gestores.count}} registros</span>
+                <a href="{% url "management:invite_manager"%}" class="register-button">+ Novo Gestor</a>
+            </div>
+            <div class="dashboard-table">
+                <table>
                 <thead>
                     <tr>
                         <th>Gestor</th>
@@ -80,14 +81,17 @@
                                 </div>
                             </td>
                         </tr>
-
-                    {% endfor %}
-                </tbody>
-
-            </table>
-                            {% if not gestores %} 
-                <p class="dashboard-message">Nenhum gestor cadastrado</p>
-                {% endif %}
-        </div>
-    </section>
+                        {% empty %}
+                            {% if request.GET %}
+                                <p class="dashboard-message">Nenhum gestor encontrado para os filtros informados.</p>
+                            {% else %}
+                                <p class="dashboard-message">Nenhum gestor cadastrado</p>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% include "partials/_filter.html" %}
+    </div>
 {% endblock main_content %}

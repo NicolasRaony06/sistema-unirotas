@@ -13,7 +13,7 @@ from django.views.decorators.http import require_POST
 from .handlers import *
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.http import HttpResponse
-from .decorators import unloged_required
+from .decorators import unloged_required, role_required
 from django.contrib.auth import views as auth_views
 # Create your views here.
 
@@ -97,6 +97,7 @@ def signup_with_role(request, token):
 from notifications import service
 
 @login_required()
+@role_required([UserRole.STUDENT, UserRole.DRIVER])
 def settings(request):
     if request.user.role == "STUDENT":
         city = request.user.student_profile.city
@@ -192,6 +193,7 @@ class ResetPasswordFirst(auth_views.PasswordResetView):
             service.send_notification(f"o usuario {user.full_name} esqueceu a senha", f"o usuario esqueceu a senha e é preciso que voce entre em contato enviando o link: {link} para o email: {user.email}", user, entity.city.gestor.user, NotficationsType.PASSWORD_RESET)
         else:
             service.send_notification(f"o usuario {user.full_name} esqueceu a senha", f"o usuario esqueceu a senha e é preciso que voce entre em contato enviando o link: {link} para o email: {user.email}", user, User.objects.filter(role=UserRole.ADMIN).all(), NotficationsType.PASSWORD_RESET)
+
         self.request.session["foreget_password_email"] = user.email
         form.save(**opts)
 

@@ -1,0 +1,31 @@
+<section class="dashboard-form">
+  <div class="filter-header">
+    <h3 class="filter-title">Filtros</h3>
+  </div>
+  <form method="get" class="filter-form">
+    {% for field in filter.form %}
+      <div class="filter-group">
+        <label for="{{ field.id_for_label }}" class="filter-label">
+          {{ field.label }}
+        </label>
+        {{ field }}
+      </div>
+    {% endfor %}
+    <div class="filter-actions">
+      <button type="submit" class="btn-filter-primary">
+        Filtrar
+      </button>
+      <a href="{{ request.path }}" class="btn-filter-clear">
+        Limpar filtros
+      </a>
+    </div>
+  </form>
+</section>
+
+{% comment %} <section class="dashboard-form">
+    <form method="get">
+        {{ filter.form.as_p }}
+        <button type="submit">Filtrar</button>
+        <a href="{{request.path}}">Limpar filtros</a>
+    </form>
+</section> {% endcomment %}

@@ -222,6 +222,14 @@
                     <p class="section-subtitle">Defina a ordem e a distância das paradas associadas.</p>
                 </div>
 
+                {% if trecho_errors %}
+                <div class="erro-geral">
+                    {% for erro in trecho_errors %}
+                    <p>{{ erro }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
                 <div class="table-container">
                     <table class="table-trechos">
                         <thead>
@@ -269,7 +277,7 @@
                     </div>
                     <div class="form-group no-margin">
                         <label>Distância (km)</label>
-                        <input id="novo-distancia" type="text" placeholder="0,0 km">
+                        <input id="novo-distancia" type="text" inputmode="decimal" placeholder="0,0 km">
                     </div>
                     <button type="button" id="btn-add-trecho" class="btn btn-primary" style="height: 44px;">+ Adicionar
                         trecho</button>
@@ -345,6 +353,7 @@
             const fm_select = document.querySelector('#novo-fim')
 
             const dist = document.querySelector('#novo-distancia').value
+            const dist_normalizada = dist.trim().replace(',', '.')
 
 
             const clone = template.content.cloneNode(true);
@@ -361,7 +370,7 @@
 
 
             const distancia = clone.querySelector('[data-distancia]').textContent = dist;
-            const input_distancia = clone.querySelector('[name="trecho_distancia_km"]').value = dist;
+            const input_distancia = clone.querySelector('[name="trecho_distancia_km"]').value = dist_normalizada;
 
 
             tbody.append(clone);

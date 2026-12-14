@@ -77,11 +77,14 @@
                     </div>
                 </div>
             {% empty %}
-                <p class="dashboard-message">Nenhum município encontrado</p>
+                {% if request.GET %}
+                    <p class="dashboard-message">Nenhum município encontrado para os filtros informados.</p>
+                {% else %}
+                    <p class="dashboard-message">Nenhuma município encontrado.</p>
+                {% endif %}
             {% endfor %}
         </section>
-
-       
+        {% include "partials/_filter.html" %}
     </div>
 
 {% endblock main_content %}

@@ -21,6 +21,7 @@ from authentication.service import recreate_elevated_signup_link
 from authentication.decorators import role_required
 from .forms import *
 from .handlers import *
+from .filters import *
 from authentication.data_type import InviteDTO
 from operation.models import Viagem, UsuarioDaViagem
 from django.db import transaction
@@ -71,11 +72,16 @@ def home(request):
 @login_required()
 @role_required(allowed_roles=UserRole.ADMIN)
 def gestores(request):
+    gestores = PersonelProfile.objects.filter(user__role=UserRole.MANAGER).select_related('user')
+    manager_filter = PersonnelFilter(request.GET, queryset=gestores, user=request.user)
 
     context = {
     'gestores': PersonelProfile.objects.filter(user__role=UserRole.MANAGER),
     'gestores_inativos': PersonelProfile.objects.filter(user__role = UserRole.MANAGER, user__is_active=False).count(),
     'total_gestores' :PersonelProfile.objects.filter(user__role=UserRole.MANAGER).count(),
+    'gestores': manager_filter.qs,
+    'filter': manager_filter,
+    'gestores_inativos': User.objects.filter(role = UserRole.MANAGER,is_active=False).count(),
     }
 
     return render(request,'admin/gestores.html',context)
@@ -83,12 +89,13 @@ def gestores(request):
 @login_required()
 @role_required(allowed_roles=UserRole.ADMIN)
 def municipios(request):
+        municipios = Municipio.objects.select_related('gestor')
+        city_filter = CityFilter(request.GET, queryset=municipios, user=request.user)
         context = {
             'linhas': Linha.objects.filter(is_active=True),
             'total_onibus' : Bus.objects.all().count(),
-            'municipios_ofertados' : Municipio.objects.filter(ofertado_pelo_sistema = True),
-            'municipios' : Municipio.objects.all(),
-            'tot_municipios' : Municipio.objects.all().count(),
+            'municipios' : city_filter.qs,
+            'filter': city_filter,
             'gestores' : User.objects.filter(role=UserRole.MANAGER),
             'gestores_ativos' : User.objects.filter(role=UserRole.MANAGER, is_active=True),
             'associate_city_manager_form': AssociateCityManager()
@@ -221,13 +228,12 @@ def localizacoes(request):
             'total_municipios': 0,
         })
     else:
-        tot_municipios = municipio_base.municipios_relacionados.exclude(municipios_relacionados=municipio_base.pk).count()
-        municipios = municipio_base.municipios_relacionados.exclude(municipios_relacionados=municipio_base.pk)
+        municipios = municipio_base.municipios_relacionados.exclude(pk=municipio_base.pk)
+        city_filter = CityFilter(request.GET, queryset=municipios, user=request.user)
         return render(request, 'manager/localizacoes.html', {
-                    
                     'municipio': municipio_base,
-                    'total_municipios': tot_municipios,
-                    'municipios': municipios,
+                    'municipios': city_filter.qs,
+                    'filter': city_filter
                 })
 
 
@@ -288,11 +294,14 @@ def view_drivers(request):
         city=request.user.personel_profile.city
     )
 
+    driver_filter = PersonnelFilter(request.GET, queryset=drivers)
+
     qrcode_link = request.session.pop("qrcode_link", None)
     qrcode_img = generate_qrcode(qrcode_link) if qrcode_link else None
 
     context = {
-        'drivers': drivers,
+        'drivers': driver_filter.qs,
+        'filter': driver_filter,
         'qrcode_img': qrcode_img,
         'qrcode_link': qrcode_link
     }
@@ -378,7 +387,6 @@ def register_bus(request):
             city =  request.user.personel_profile.city
             bus.city = city
             bus.save()
-
             return redirect('management:view_buses')
 
         #messages.error(request, "Ocorreu um erro ao tentar cadastrar o ônibus. Tente novamente.")
@@ -390,7 +398,9 @@ def register_bus(request):
 @role_required(allowed_roles=UserRole.MANAGER)
 def view_buses(request):
     buses = Bus.objects.filter(city=request.user.personel_profile.city)
-    return render(request, "manager/view_buses.html", {'buses': buses})
+    bus_filter = BusFilter(request.GET, queryset=buses)
+
+    return render(request, "manager/view_buses.html", {'buses': bus_filter.qs, 'filter': bus_filter})
 
 @login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
@@ -478,19 +488,16 @@ def register_bus_stop(request):
 @role_required(allowed_roles=UserRole.MANAGER)
 def view_bus_stops(request):
     city = request.user.personel_profile.city
+    related_cities = city.municipios_relacionados.all()
 
-    # related_cities = []
-    # filter_ocult_related_cities = request.GET.get('ocult_related_cities')
-    # if not filter_ocult_related_cities: 
-    #     
-    if city is not None:
-        related_cities = city.municipios_relacionados.all()
+    bus_stops = BusStop.objects.filter(
+        city__in=related_cities
+    ).select_related('city').distinct()
 
-        bus_stops = BusStop.objects.filter(
-            Q(city__in=related_cities)
-        ).select_related('city').distinct()
-        return render(request, 'manager/view_bus_stops.html', {'bus_stops': bus_stops})
-    return render(request, 'manager/view_bus_stops.html')
+    bus_stops_filter = BusStopFilter(request.GET, queryset=bus_stops)
+    bus_stops_filter.filters['city'].queryset = related_cities
+
+    return render(request, 'manager/view_bus_stops.html', {'bus_stops': bus_stops_filter.qs, 'filter': bus_stops_filter})
 
 @login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
@@ -599,12 +606,16 @@ def invite_student(request):
 @role_required(allowed_roles=UserRole.MANAGER)
 def view_students(request):
     students = StudentProfile.objects.filter(city=request.user.personel_profile.city)
+    student_filter = StudentFilter(request.GET, queryset=students)
+
+    student_filter.filters['institution'].queryset = Institution.objects.filter(city__in=request.user.personel_profile.city.municipios_relacionados.all())
 
     qrcode_link = request.session.pop("qrcode_link", None)
     qrcode_img = generate_qrcode(qrcode_link) if qrcode_link else None
 
     context = {
-            'students': students,
+            'students': student_filter.qs,
+            'filter': student_filter,
             'qrcode_img': qrcode_img,
             'qrcode_link': qrcode_link
         }
@@ -641,10 +652,13 @@ def view_institutions(request):
     institutions = Institution.objects.filter(
         Q(city__in=related_cities)
     ).select_related('city').distinct()
-    
-    return render(request, 'manager/view_institutions.html', {'institutions': institutions})
 
-@login_required()
+    institution_filter = InstitutionFilter(request.GET, queryset=institutions)
+    institution_filter.filters['city'].queryset = related_cities
+    
+    return render(request, 'manager/view_institutions.html', {'institutions': institution_filter.qs, 'filter': institution_filter})
+
+@login_required
 @role_required(allowed_roles=UserRole.MANAGER)
 def deactivate_institution(request, id):
     if request.method == 'POST':
@@ -757,7 +771,7 @@ def ativar_linha(request, id):
 @login_required()
 @role_required(allowed_roles=UserRole.MANAGER)
 def criar_linha(request):
-    list_forms = []
+    trecho_errors = []
     if request.method == 'POST':
         linha_form = LinhaForm(request.POST,prefix='linha')
         rota_form = RotaForm(request.POST,prefix='Ida')
@@ -765,8 +779,26 @@ def criar_linha(request):
 
         if not linha_form.is_valid():
             print("ERROS DO FORMULÁRIO:", linha_form.errors)
-        
-        if (linha_form.is_valid() and rota_form.is_valid()) and (not rota_voltaform.has_changed() or rota_voltaform.is_valid()):
+
+        ordens = request.POST.getlist('trecho_ordem')
+        inicios = request.POST.getlist('trecho_parada_inicio')
+        fins = request.POST.getlist('trecho_parada_fim')
+        distancias = request.POST.getlist('trecho_distancia_km')
+
+        trecho_forms = []
+        for ordem, inicio, fim, distancia in zip(ordens, inicios, fins, distancias):
+            trecho_form = TrechoViagemForm({
+                'parada_inicio': inicio,
+                'parada_fim': fim,
+                'ordem': ordem,
+                'distancia_km': distancia,
+            })
+            if not trecho_form.is_valid():
+                for field_errors in trecho_form.errors.values():
+                    trecho_errors.extend(str(error) for error in field_errors)
+            trecho_forms.append(trecho_form)
+
+        if (linha_form.is_valid() and rota_form.is_valid()) and (not rota_voltaform.has_changed() or rota_voltaform.is_valid()) and not trecho_errors:
 
             with transaction.atomic():
                 linha = linha_form.save(commit=False)
@@ -778,31 +810,18 @@ def criar_linha(request):
                 Ida.linha = linha
                 Ida.save()
 
+                Volta = None
                 if rota_voltaform.has_changed():
                     Volta = rota_voltaform.save(commit=False)
                     Volta.linha = linha
                     Volta.save()
 
-            ordens = request.POST.getlist('trecho_ordem')
-            inicios = request.POST.getlist('trecho_parada_inicio')
-            fins = request.POST.getlist('trecho_parada_fim')
-            distancias = request.POST.getlist('trecho_distancia_km')
+                for trecho_form in trecho_forms:
+                    trecho = trecho_form.save(commit=False)
+                    trecho.rota = Ida
+                    trecho.save()
 
-            if not ordens or not inicios or not fins or not distancias:
-                pass
-
-            for ordem, inicio, fim, distancia in zip(ordens, inicios, fins, distancias):
-
-                trecho = TrechoViagem.objects.create(
-                    rota=Ida,
-                    ordem=ordem,
-                    parada_inicio_id=inicio,
-                    parada_fim_id=fim,
-                    distancia_km=distancia,
-                )
-
-                
-                if Volta is not None:
+                    if Volta is not None:
                         t_existentes = TrechoViagem.objects.filter(rota=Volta)
                         for t in t_existentes:
                             t.ordem += 1
@@ -821,29 +840,39 @@ def criar_linha(request):
 
     cidades_relacionadas = []
     cidades_relacionadas = request.user.personel_profile.city.municipios_relacionados.all()
-    motoristas = PersonelProfile.objects.filter(user__role=UserRole.DRIVER, city=request.user.personel_profile.city, user__is_active=True,)
+    motoristas = PersonelProfile.objects.filter(user__role=UserRole.DRIVER, city=request.user.personel_profile.city, user__is_active=True,) 
     instituicoes = Institution.objects.filter(city__in=cidades_relacionadas)
     onibus = Bus.objects.filter(city=request.user.personel_profile.city)
     paradas = BusStop.objects.filter(city__in=cidades_relacionadas)
-    contexto = {'linha_form': linha_form,'rota_form':rota_form,'instituicoes':instituicoes,'rota_voltaform':rota_voltaform,'motoristas':motoristas,'onibus':onibus,'paradas':paradas}
+    contexto = {'linha_form': linha_form,'rota_form':rota_form,'instituicoes':instituicoes,'rota_voltaform':rota_voltaform,'motoristas':motoristas,'onibus':onibus,'paradas':paradas,'trecho_errors':trecho_errors}
     return render(request, 'manager/criar_linha.html', contexto)
 
 
-
-
-@login_required()
+@login_required
 @role_required(allowed_roles=UserRole.MANAGER)
 def linhas(request):
-    context = {
-        'linhas': Linha.objects.all(),
+    related_cities = request.user.personel_profile.city.municipios_relacionados.values_list(
+        'id',
+        flat=True
+    )
+    lines = Linha.objects.filter(
+        city__in=related_cities
+    ).select_related('city','motorista').prefetch_related('instituicoes_ofertadas')
 
+    line_filter = LineFilter(request.GET, queryset=lines)
+
+    line_filter.filters['city'].queryset = Municipio.objects.filter(id__in=related_cities)
+    line_filter.filters['driver'].queryset = User.objects.filter(role=UserRole.DRIVER, personel_profile__city=request.user.personel_profile.city)
+    line_filter.filters['offered_institutions'].queryset = Institution.objects.filter(city__in=related_cities)
+
+    context = {
+        'linhas': line_filter.qs,
+        'filter': line_filter
     }
+
     return render(request,'manager/linhas.html',context)
 
-
-
-
-@login_required()
+@login_required
 @role_required(allowed_roles=UserRole.MANAGER)
 def excluir_trecho(request, id):
     if request.method == 'POST':
