@@ -2,19 +2,23 @@ from datetime import timedelta
 import math
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
+from operation.forms import NotificationForm
 from operation.models import Viagem, UsuarioDaViagem, Linha, ViagemParada
 from management.models import TrechoViagem, Rota
 from django.contrib import messages
 from django.http import HttpResponseForbidden, HttpResponseRedirect
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required
-from authentication.models import UserRole
+from authentication.models import User, UserRole
 from django.db import IntegrityError
 from metrics import service
 from metrics.data_type import LastStopDTO, RouteDTO
+from notifications import service as notification_service
+from notifications.models import NotficationsType
 #Viagem
 from authentication.decorators import role_required
-
+from notifications import service as notifications_service
+from notifications.models import NotficationsType
 @login_required()
 @role_required(UserRole.DRIVER)
 def lista_viagens(request):
@@ -51,8 +55,28 @@ def lista_viagens(request):
         'concluidos': paradas_atual_feitas,
         'proxima_parada': proxima_parada,
         'lista_rotas': lista_rotas,
+        'form_notfication': NotificationForm()
     }
     return render(request, 'lista_viagens.html', context)
+
+
+@login_required()
+@role_required(UserRole.DRIVER)
+def send_driver_notification(request, trip_id):
+    if request.method == "POST":
+        form = NotificationForm(request.POST)
+        if form.is_valid():
+            trip = Viagem.objects.filter(pk=trip_id).first()
+            notification_service.send_notification(
+                title=form.cleaned_data.get("titulo"),
+                message=form.cleaned_data.get("texto"),
+                sender=request.user,
+                recipient=trip,
+                not_type=NotficationsType.TRIP_STARTED
+            )
+            return redirect("lista_viagens")
+    else:
+        return redirect("lista_viagens")
 
 @login_required()
 @role_required([UserRole.DRIVER, UserRole.STUDENT])
@@ -146,7 +170,8 @@ def comecar_viagem(request, viagem_id):
     now = timezone.localtime()
     date = now.date()
     obj_viagem = get_object_or_404(Viagem, pk=viagem_id, data__date=date)
-    
+    recipients = User.objects.filter(student_profile__viagens__viagem=obj_viagem).all()
+    notifications_service.send_notification(f"viagem iniciada pelo motorista {request.user.full_name} para linha {obj_viagem.rota.linha.nome.upper().strip("LINHA").strip("ROTA")}", f"a viagem foi iniciada", request.user, recipients, NotficationsType.TRIP_STARTED)
     if request.user.personel_profile != obj_viagem.rota.linha.motorista:
         return HttpResponseForbidden("Acesso negado.")
     obj_viagem.comecar()
@@ -262,7 +287,7 @@ def lista_moderadores(request, viagem_id):
 def definir_moderador(request, usuario_viagem_id):
     now = timezone.localtime()
     date = now.date()
-    aluno_clicado = get_object_or_404(UsuarioDaViagem, pk=usuario_viagem_id, data__date=date)
+    aluno_clicado = get_object_or_404(UsuarioDaViagem, pk=usuario_viagem_id, viagem__data__date=date)
     viagem = aluno_clicado.viagem
     
     

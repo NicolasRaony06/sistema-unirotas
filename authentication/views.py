@@ -94,14 +94,6 @@ def signup_with_role(request, token):
 
     return handle_singup_render_based_on_role(request, invitation_data, cache_data)    
 
-@login_required()
-@require_POST
-def toggle_notification(request):
-    if request.method == 'POST':
-        request.user.notifications = not request.user.notifications
-        request.user.save()
-    return redirect('authentication:settings')
-
 from notifications import service
 
 @login_required()
@@ -118,7 +110,6 @@ def settings(request):
         city = None
         instituition = None
     return render(request, "settings.html", {
-        'notifications': request.user.notifications,
         'full_name': request.user.full_name,
         'email': request.user.email,
         'profile_picture': request.user.profile_picture,
@@ -199,9 +190,10 @@ class ResetPasswordFirst(auth_views.PasswordResetView):
         link = reverse_lazy("authentication:password_reset_confirm", kwargs={"uidb64":uid, "token": token})
         link = self.request.build_absolute_uri(link)
         if user.role in [UserRole.DRIVER, UserRole.STUDENT]:
-            service.send_notification(f"O usuário {user.full_name} esqueceu a senha", f"O usuário esqueceu a senha. Entre em contato com ele pelo e-mail {user.email} e envie este link para redefinir a senha: {link}", user, entity.city.gestor.user, NotficationsType.ALERT)
+            service.send_notification(f"o usuario {user.full_name} esqueceu a senha", f"o usuario esqueceu a senha e é preciso que voce entre em contato enviando o link: {link} para o email: {user.email}", user, entity.city.gestor.user, NotficationsType.PASSWORD_RESET)
         else:
-            service.send_notification(f"O usuário {user.full_name} esqueceu a senha", f"O usuário esqueceu a senha. Entre em contato com ele pelo e-mail {user.email} e envie este link para redefinir a senha: {link}", user, User.objects.filter(role=UserRole.ADMIN).all(), NotficationsType.ALERT)
+            service.send_notification(f"o usuario {user.full_name} esqueceu a senha", f"o usuario esqueceu a senha e é preciso que voce entre em contato enviando o link: {link} para o email: {user.email}", user, User.objects.filter(role=UserRole.ADMIN).all(), NotficationsType.PASSWORD_RESET)
+
         self.request.session["foreget_password_email"] = user.email
         form.save(**opts)
 

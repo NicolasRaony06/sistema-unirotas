@@ -197,8 +197,9 @@ class ConfirmPerson(forms.Form):
                     'class': 'form-control',
                     'placeholder': 'seu@email.com'}
                     ), label = "email")
-    code = forms.CharField(max_length=6, min_length=6, required=True
-                , label = "000000")
+    code = forms.CharField(max_length=6, min_length=6, required=True, widget=forms.TextInput({
+                    'placeholder': "codigo de verificação"
+                }))
 
     def clean(self):
         cleaned_data = super().clean() 

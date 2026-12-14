@@ -78,6 +78,7 @@
             </div>
 
             <!-- Instituição de ensino -->
+             {% if request.user.role == "STUDENT" %}
             <div class="info-field-group">
                 <label class="field-label">Instituição de ensino</label>
                 <div class="info-box">
@@ -94,6 +95,7 @@
                     <span class="field-value">{{ campus|default:"Não informado" }}</span>
                 </div>
             </div>
+            {%endif%}
         </div>
     </div>
 

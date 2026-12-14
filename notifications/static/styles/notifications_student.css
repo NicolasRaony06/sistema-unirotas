@@ -1,240 +1,244 @@
 :root {
-    --navy-950: #0B1130;
-    --navy-800: #161D45;
-    --blue-500: #3D6BFF;
-    --blue-100: #EAF0FF;
-    --coral-500: #F0483F;
-    --green-600: #2FA84F;
-    --amber-600: #C98A06;
-    --ink-900: #14161F;
-    --grey-500: #8A8FA3;
-    --grey-200: #E7E9F2;
-    --paper: #F3F5FA;
+    --primary-color: #1d5bd1;
+    --primary-hover: #1749a8;
+    --primary-soft: #eff6ff;
+    --primary-soft-hover: #dbeafe;
+    --secondary-color: #03153F;
+    --bg-unified: #f7f9fc;
+    --surface: #ffffff;
+    --text-main: #03153F;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    --font-main: 'Manrope', system-ui, sans-serif;
 }
 
+body,
+button,
+input,
+select,
+textarea {
+    font-family: var(--font-main);
+}
 
-/* Estilos complementares para igualar à referência dentro do mobile-container */
-.mobile-container {
-    padding: 20px 16px !important;
-    max-width: 430px;
-    margin: 0 auto;
+/* Cor única de fundo em toda a tela */
+html,
+body,
+.app {
+    background-color: var(--bg-unified);
+    color: var(--text-main);
     min-height: 100vh;
-    background: var(--paper);
+}
+
+.notifications-page {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 20px 16px 96px;
     display: flex;
     flex-direction: column;
 }
 
-.notifications-header-ref {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 20px;
-    padding-top: 4px;
-}
-
-.notifications-header-ref h1 {
-    font-size: 22px !important;
-    font-weight: 700 !important;
-    color: var(--navy-950, #0B1130) !important;
-    margin: 0 !important;
-    text-align: center;
-}
-
-.notifications-actions-ref {
-    position: absolute;
-    right: 0;
-    display: flex;
+/* --- CABEÇALHO COM TÍTULO CENTRALIZADO --- */
+.notifications-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 8px;
+    margin-bottom: 24px;
 }
 
-.notifications-actions-ref form {
-    margin: 0 !important;
+.notifications-header__title {
+    grid-column: 2;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--secondary-color);
+    text-align: center;
+    margin: 0;
+    letter-spacing: -0.02em;
 }
 
-.action-icon-btn, .filter-btn-ref {
+.notifications-actions {
+    grid-column: 3;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.notifications-actions form {
+    margin: 0;
+}
+
+/* Botões superiores em azul */
+.btn-icon-blue {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background-color: var(--surface);
+    color: var(--primary-color);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background-color: #ffffff;
-    border: 1px solid var(--border-color, #e2e8f0);
-    border-radius: 12px;
-    height: 36px;
-    color: var(--primary-dark, #1a202c);
     font-size: 13px;
-    font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.action-icon-btn {
-    width: 36px;
-    padding: 0;
+.btn-icon-blue:hover {
+    background-color: var(--primary-soft);
+    border-color: var(--primary-color);
 }
 
-.filter-btn-ref {
+.btn-pill-tonal {
+    height: 34px;
     padding: 0 12px;
-    gap: 6px;
+    border-radius: 999px;
+    border: none;
+    background-color: var(--primary-soft);
+    color: var(--primary-color);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
 }
 
-.notifications-list-ref {
+.btn-pill-tonal:hover {
+    background-color: var(--primary-soft-hover);
+}
+
+/* --- LISTA E CARDS DE NOTIFICAÇÃO --- */
+.notifications-list {
+    flex: 1;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding-bottom: 70px;
 }
 
-
-/* Ajustes finos nos cards existentes */
-.mobile-container .notifications {
-    margin-top: 10px;
+.notification-card {
+    position: relative;
     display: flex;
-    flex-direction: row;
-    justify-content: space-between;
     align-items: flex-start;
-    background-color: #ffffff;
-    margin: 0 !important;
-    padding: 8px;
-    height: auto !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6) !important;
-    border: 1px solid var(--border-color, #e2e8f0);
-    border-radius: 16px !important;
-}
-
-.mobile-container .decoration i {
-    background-color: #003FC0 !important;
-    padding: 12px !important;
-    font-size: 16px !important;
-    margin: 0 !important;
-    border-radius: 50% !important;
-}
-
-.mobile-container .notification-flex-row {
     gap: 12px;
+    background-color: var(--surface);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 2px 6px rgba(3, 21, 63, 0.03);
 }
 
-.mobile-container .title {
-    font-size: 14px !important;
-    color: var(--navy-950, #0B1130);
-    margin: 0 0 4px 0 !important;
+.notification-card--unread {
+    background-color: #f8fbff;
+    border-color: #bfdbfe;
 }
 
-.mobile-container .description {
-    font-size: 12px !important;
-    color: var(--gray-text, #718096) !important;
-    margin: 0 !important;
+.notification-card__icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    background-color: var(--primary-color);
+    color: #ffffff;
 }
 
-.mobile-container .status {
-    align-items: flex-end;
-    justify-content: flex-start;
-    gap: 6px;
-    margin: 0 !important;
+.notification-card__icon--notice {
+    background-color: var(--primary-soft);
+    color: var(--primary-color);
 }
 
-.mobile-container .tempo {
+.notification-card__icon--alert {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+
+.notification-card__content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notification-card__top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.notification-card__title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--secondary-color);
+    line-height: 1.3;
+    margin: 0;
+}
+
+.notification-card__time {
     font-size: 11px;
-    color: var(--gray-text, #718096);
-    margin: 0 !important;
+    font-weight: 600;
+    color: var(--text-muted);
     white-space: nowrap;
 }
 
-.mobile-container .status i {
-    margin: 0 !important;
+.notification-card__body {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    line-height: 1.45;
+    margin: 0;
+}
+
+.notification-card__dot {
     width: 8px;
     height: 8px;
-    font-size: 0;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    flex-shrink: 0;
+    margin-top: 6px;
 }
 
-
-.bottom-nav {
-    position: fixed;
-    bottom: 0;
-    
-    /* Centraliza e limita o tamanho da navbar */
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100%;
-    max-width: 500px; /* Ajuste este valor para ser EXATAMENTE igual ao max-width da sua classe .app */
-    
-    background-color: #ffffff;
-    z-index: 999;
-    
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    padding: 12px 0;
-    border-top: 1px solid var(--grey-200);
-}
-.bottom-nav a {
+/* --- ESTADO VAZIO (DIRETO NO FUNDO, SEM CARD E SEM BOTÃO) --- */
+.notifications-empty {
+    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px; /* Espaço entre o SVG e o texto */
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--grey-500); /* Cor cinzenta para os inativos */
-    text-decoration: none;
+    text-align: center;
+    padding: 40px 20px;
 }
 
-/* Cor azul para o link que estiver ativo (se utilizar uma classe para isso) */
-.bottom-nav a.active {
-    color: var(--blue-500);
-}
-
-
-
-
-.bottom-nav {
-    position: fixed;
-    bottom: 0;
-    
-    /* Centraliza e limita o tamanho da navbar */
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100%;
-    max-width: 500px; /* Ajuste este valor para ser EXATAMENTE igual ao max-width da sua classe .app */
-    
-    background-color: #ffffff;
-    z-index: 999;
-    
+.notifications-empty__icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: var(--primary-soft);
+    color: var(--primary-color);
     display: flex;
-    justify-content: space-around;
-    align-items: center;
-    padding: 12px 0;
-    border-top: 1px solid var(--grey-200);
-}
-.bottom-nav a {
-    display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px; /* Espaço entre o SVG e o texto */
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--grey-500); /* Cor cinzenta para os inativos */
-    text-decoration: none;
+    font-size: 24px;
+    margin-bottom: 16px;
 }
 
-/* Cor azul para o link que estiver ativo (se utilizar uma classe para isso) */
-.bottom-nav a.active {
-    color: var(--blue-500);
+.notifications-empty h2 {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--secondary-color);
+    margin: 0 0 6px;
 }
 
-
-.notifications-empty-ref {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    margin: auto;
-    height: 70vh;
-}
-
-.notifications-empty-ref i{
-    align-self: center;
-    font-size: 2.5rem;      /* Ajuste o tamanho do ícone se precisar */
-    margin-bottom: 12px;    /* Espaço entre o ícone e o texto abaixo */
-    color: #6b7280;         /* Cor sutil para estado vazio (ex: cinza) */
+.notifications-empty p {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    max-width: 260px;
+    margin: 0;
 }
