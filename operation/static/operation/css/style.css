@@ -489,7 +489,7 @@ body {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    border: 2px solid var(--grey-200);
+    border: 2px solid #d3d3d3;
     flex-shrink: 0;
     display: flex;
     align-items: center;
