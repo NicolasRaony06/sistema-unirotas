@@ -13,7 +13,7 @@ from django.views.decorators.http import require_POST
 from .handlers import *
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.http import HttpResponse
-from .decorators import unloged_required
+from .decorators import unloged_required, role_required
 from django.contrib.auth import views as auth_views
 # Create your views here.
 
@@ -105,6 +105,7 @@ def toggle_notification(request):
 from notifications import service
 
 @login_required()
+@role_required([UserRole.STUDENT, UserRole.DRIVER])
 def settings(request):
     if request.user.role == "STUDENT":
         city = request.user.student_profile.city
