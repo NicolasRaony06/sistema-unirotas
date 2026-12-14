@@ -10,6 +10,12 @@
     --grey-500: #8A8FA3;
     --grey-200: #E7E9F2;
     --paper: #F3F5FA;
+    --success-100: #E4F7EA;
+    --success-600: #2FA84F;
+    --danger-600: #D93025;
+    --danger-100: #FDE9EA;
+    --blue-600: #2F55E0;
+    --coral-600: #C9332B;
 }
 
 * { box-sizing: border-box; }
@@ -52,7 +58,7 @@ body {
 }
 
 /* ---- Card da rota (motorista) ---- */
-.route-card { background: var(--navy-950); border-radius: 20px; padding: 18px; color: #fff; }
+.route-card { background: var(--navy-950); border-radius: 20px; padding: 18px; color: #fff;}
 .route-card__head { display: flex; align-items: center; gap: 12px; }
 .route-card__bus {
     width: 42px; height: 42px; border-radius: 12px;
@@ -89,10 +95,38 @@ body {
 }
 .btn--ghost { background: transparent; color: #fff; border: 1px solid #3A437A; }
 .btn--solid { background: var(--blue-500); color: #fff; }
+.btn--solid:hover { background: var(--blue-600); }
+.btn--solid:focus-visible { outline: 3px solid var(--blue-100); outline-offset: 2px; }
+.btn--solid:active { transform: translateY(1px); }
+.btn--outline {
+    background: transparent;
+    color: var(--blue-500);
+    border: 1.5px solid var(--blue-500);
+}
+.btn--outline:hover { background: var(--blue-100); }
+.btn--outline:focus-visible { outline: 3px solid var(--blue-100); outline-offset: 2px; }
 .btn--danger { background: var(--coral-500); color: #fff; }
+.btn--danger:hover { background: var(--coral-600); }
+.btn--danger:focus-visible { outline: 3px solid var(--danger-100); outline-offset: 2px; }
+.btn--danger:active { transform: translateY(1px); }
 .btn--done { background: #232B58; color: #A9B0D6; }
 .btn--full { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .btn--block { text-decoration: none; }
+.status-box--success {
+    background: var(--success-100);
+    color: var(--success-600);
+    border-radius: 999px;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+}
+.btn:disabled,
+.btn[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+}
 #moderador {
     display: inline-block;
     flex: 0 0 auto;
@@ -353,6 +387,18 @@ body {
     padding: 3px 9px;
     border-radius: 999px;
 }
+.badge-success {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background-color: #dcfce7;
+    color: #15803d;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 20px; /* Empurra a tag para a direita se houver espaço */
+}
 .group__ratio {
     font-size: 12px;
     color: var(--grey-500);
@@ -474,6 +520,32 @@ body {
 .eta-card__time { display: block; font-size: 19px; font-weight: 800; line-height: 1.3; }
 .eta-card__sub { display: block; font-size: 11px; color: #A9B0D6; margin-top: 2px; }
 .eta-card__dest strong { display: block; font-size: 15px; margin: 2px 0; }
+
+
+/* ---- Card do próximo ônibus (aluno) ---- */
+.route-card {
+    background: var(--navy-950);
+    border-radius: 20px;
+    padding: 18px;
+    color: #fff;
+    margin-bottom: -14px;
+    padding-bottom: 30px;
+}
+.route-card__row { display: flex; align-items: center; gap: 12px; }
+.route-card__icon {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--blue-500);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.route-card__main { flex: 1; }
+.route-card__dest { text-align: right; padding-left: 14px; border-left: 1px solid #2A3364; }
+.route-card__label { display: block; font-size: 10px; letter-spacing: 0.04em; color: #8891C4; margin-bottom: 2px; }
+.route-card__time { display: block; font-size: 19px; font-weight: 800; line-height: 1.3; }
+.route-card__sub { display: block; font-size: 11px; color: #A9B0D6; margin-top: 2px; }
+.route-card__dest strong { display: block; font-size: 15px; margin: 2px 0; }
+
+
 
 /* ---- Botão flutuante branco (sobrepõe o card navy) ---- */
 .btn-float {
@@ -817,6 +889,15 @@ input[type='time']::-webkit-calendar-picker-indicator{
     line-height: 1.0;
 }
 
+
+.route-card__arrival-label{
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-top: 2px;
+    line-height: 1.1;
+}
 .eta-card__arrival-label {
     display: block;
     font-size: 12px;
@@ -891,6 +972,22 @@ input[type='time']::-webkit-calendar-picker-indicator{
     transition: background 0.2s;
 }
 
+.btn-route-details {
+    margin-top: 10px;
+    background: transparent;
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    border-radius: 999px;
+    color: #ffffff;
+    padding: 5px 5px 5px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.2s;
+}
+
 .btn-eta-details:hover {
     background: rgba(255, 255, 255, 0.1);
 }
@@ -906,9 +1003,11 @@ input[type='time']::-webkit-calendar-picker-indicator{
     flex-shrink: 0;
 }
 .presence-info {
-    margin: 2px 0 16px;
-    font-size: 12px;
-    color: var(--grey-500);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
 }
 .presence-info strong {
     color: var(--ink-900);
@@ -956,4 +1055,463 @@ input[type='time']::-webkit-calendar-picker-indicator{
 
 .btn-voltar:active {
     transform: scale(0.95); 
+}
+
+
+
+.trip-box {
+    background-color: #0f172a; /* Tom escuro elegante do UniRota */
+    border-radius: 16px;
+    padding: 20px;
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 16px; /* Ideal para listas de divs */
+}
+
+.trip-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 12px;
+}
+
+.trip-badge-icon {
+    background: #2563eb;
+    color: white;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.trip-titles {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.trip-line-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.trip-bus-info {
+    font-size: 0.85rem;
+    color: #94a3b8;
+}
+
+.trip-direction-badge {
+    background: rgba(37, 99, 235, 0.15);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+}
+
+.trip-body {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+}
+
+.trip-time-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 110px;
+}
+
+.trip-section-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: #94a3b8;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.trip-main-time {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #f8fafc;
+    line-height: 1;
+}
+
+.trip-vertical-divider {
+    width: 1px;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.trip-dest-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex-grow: 1;
+}
+
+.trip-institutions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 4px;
+}
+
+.trip-institution-item {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.trip-city-sub {
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+.trip-action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: transparent;
+    border: 2px solid #2563eb;
+    color: #ffffff;
+    padding: 12px 18px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease-in-out;
+}
+
+.trip-action-btn:hover {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+.trip-action-icon {
+    display: flex;
+    align-items: center;
+    color: inherit;
+
+}
+.presence-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.presence-header--success {
+    color: #15803d; /* Verde escuro de sucesso */
+}
+
+.presence-header--success h3 {
+    margin: 0;
+    color: inherit;
+}
+/* Botão com fundo preenchido suave (Azul Claro) */
+.btn--tonal-blue {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: none;
+}
+
+.btn--tonal-blue:hover {
+    background-color: #dbeafe;
+}
+
+/* Botão destrutivo apenas em texto (Sem fundo) */
+.btn--text-danger {
+    background-color: transparent;
+    color: #dc2626;
+    border: none;
+
+}
+/* ===== Menu de três pontinhos do route-card ===== */
+.route-card__menu {
+    margin-left: -4px;    
+    position: relative;
+    flex-shrink: 0;
+}
+
+.route-card__menu summary {
+    list-style: none;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #fff;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.route-card__menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.route-card__menu summary:hover,
+.route-card__menu[open] summary {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.route-card__dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    min-width: 160px;
+    background: #1a2250;
+    border: 1px solid #2f3a73;
+    border-radius: 10px;
+    padding: 4px;
+    z-index: 20;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.route-card__dropdown a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* Pausar: amarelo */
+.route-card__dropdown a.is-pause {
+    color: #ffc93c;
+}
+.route-card__dropdown a.is-pause:hover {
+    background: rgba(255, 201, 60, 0.12);
+}
+
+/* Cancelar: coral (original) */
+.route-card__dropdown a.is-cancel {
+    color: #ff7a72;
+}
+.route-card__dropdown a.is-cancel:hover {
+    background: rgba(255, 122, 114, 0.12);
+}
+
+
+
+/*==================================================
+/*=================Modal============================
+/*==================================================
+
+/* Fundo escuro atrás do modal */
+.app-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.app-modal-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Caixa branca do modal */
+.app-modal {
+    position: relative;
+    background: #ffffff;
+    width: 100%;
+    max-width: 360px;
+    border-radius: 20px;
+    padding: 28px 24px 24px;
+    text-align: center;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    transform: scale(0.95);
+    transition: transform 0.2s ease;
+}
+
+.app-modal-backdrop.is-open .app-modal {
+    transform: scale(1);
+}
+
+/* Botão X no canto superior direito */
+.app-modal__close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.app-modal__close:hover {
+    color: #475569;
+    background-color: #f1f5f9;
+}
+
+/* Cores de cada variação */
+.app-modal--danger {
+    --modal-accent: #ff5a52;
+    --modal-accent-bg: rgba(255, 122, 114, 0.15);
+    --modal-confirm-bg: #dc2626;
+    --modal-confirm-text: #fff;
+}
+
+.app-modal--warning {
+    --modal-accent: #e6a800;
+    --modal-accent-bg: rgba(255, 201, 60, 0.2);
+    --modal-confirm-bg: #ffc93c;
+    --modal-confirm-text: #1a2250;
+}
+
+/* Ícone */
+.app-modal__icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--modal-accent-bg);
+    color: var(--modal-accent);
+}
+
+.app-modal__btn--confirm {
+    background: var(--modal-confirm-bg);
+    color: var(--modal-confirm-text);
+}
+
+.app-modal__icon svg {
+    display: block;
+    transform: translateY(-1px);
+}
+
+/* Textos */
+.app-modal__title {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.app-modal__message {
+    margin: 0 0 24px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #64748b;
+}
+
+/* Botões empilhados */
+.app-modal__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.app-modal__btn {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.app-modal__btn:active {
+    transform: scale(0.98);
+}
+
+.app-modal__btn--cancel {
+    background-color: #f1f5f9;
+    color: #334155;
+}
+
+.app-modal__btn--cancel:hover {
+    background-color: #e2e8f0;
+}
+
+/* --- VARIAÇÕES DOS 3 TIPOS DE POP-UP --- */
+
+/* 1. Perigo / Cancelamento (Vermelho - igual à imagem) */
+.app-modal--danger .app-modal__icon {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+.app-modal--danger .app-modal__btn--confirm {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+.app-modal--danger .app-modal__btn--confirm:hover {
+    background-color: #b91c1c;
+}
+
+/* 2. Aviso (Amarelo/Laranja - para usar depois) */
+.app-modal--warning .app-modal__icon {
+    background-color: #fef3c7;
+    color: #d97706;
+}
+.app-modal--warning .app-modal__btn--confirm {
+    background-color: #d97706;
+    color: #ffffff;
+}
+
+/* 3. Informação / Confirmação padrão (Azul - para usar depois) */
+.app-modal--info .app-modal__icon {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+.app-modal--info .app-modal__btn--confirm {
+    background-color: #1d4ed8;
+    color: #ffffff;
+}
+
+/* 4. Sucesso (Verde) */
+.app-modal--success .app-modal__icon {
+    background-color: #dcfce7;
+    color: #16a34a;
+}
+.app-modal--success .app-modal__btn--confirm {
+    background-color: #16a34a;
+    color: #ffffff;
+}
+.app-modal--success .app-modal__btn--confirm:hover {
+    background-color: #15803d;
+}
+/* Sucesso tem apenas um botão */
+.app-modal--success .app-modal__btn--cancel {
+    display: none;
+}
+/* Troca o ícone de alerta pelo check */
+.app-modal .app-modal__icon-check,
+.app-modal--success .app-modal__icon-alert {
+    display: none;
+}
+.app-modal--success .app-modal__icon-check {
+    display: block;
 }
