@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static "css/detail_manager.css" %}">
+    <title>Detalhes</title>
+
+   
+</head>
+<body>
+
+    <section class="card-gestor">
+
+        <div class="topo">
+            <div class="foto">
+                <img src="{{ driver.user.avatar_url }}" alt="Foto do Aluno">
+            </div>
+            <div>
+                <strong>{{ driver.user.full_name }}</strong>
+            </div>
+        </div>
+
+        <h2>Dados pessoais</h2>
+        <div class="info"><span>Nome</span><strong>{{ driver.user.first_name }}</strong></div>
+        <div class="info"><span>Sobrenome</span><strong>{{ driver.user.last_name }}</strong></div>
+        <div class="info"><span>E-mail</span><strong>{{ driver.user.email }}</strong></div>
+        <div class="info"><span>Data de nascimento</span><strong>{{ driver.user.birth_date|date:'d/m/Y' }}</strong></div>
+
+        <h2>Informações da conta</h2>
+        <div class="info"><span>Município</span><strong>{{ driver.city }}</strong></div>
+        <div class="info"><span>Perfil de acesso</span><strong>Motorista</strong></div>
+        <div class="info"><span>Conta criada em</span><strong>{{ driver.user.date_joined|date:'d/m/Y' }}</strong></div>
+        <div class="info"><span>Último acesso</span><strong>{{ driver.user.last_login|date:'d/m/Y H:i'|default:'Nunca acessou' }}</strong></div>
+
+        <div class="acoes">
+            <a class="btn-voltar" href="{% url 'management:view_drivers' %}">Voltar para motoristas</a>
+        </div>
+
+    </section>
+
+</body>
+</html>

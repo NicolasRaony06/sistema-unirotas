@@ -1,0 +1,183 @@
+{% extends "base_home.html" %}
+{% load static %}
+
+{% block title %}Início | {% if request.user.role == 'ADMIN' %}Admin{% else %}Gestor{% endif %}{% endblock title %}
+
+{% block header %}
+    {% if request.user.role == 'ADMIN' %}
+        <h1>Inicio</h1>
+        <p>Bem vindo ao painel Administrativo</p>
+    {% else %}
+        <h1>Inicio</h1>
+        <p>Bem vindo ao painel do Gestor</p>
+    {% endif %}
+{% endblock header %}
+
+{% block main_content %}
+    <section class="greeting">
+        <p>{% now "D, d M Y H:i" %}</p>
+        <h2>Olá, {{request.user.full_name}}!</h2>
+        <p>4 rotas · 2 ônibus · 2 motoristas</p>
+    </section>  
+    
+    {% include "partials/_metrics.html" %}
+
+
+    <div class="dashboards">
+        <section class="dashboard dashboard-linhas-recentes">
+            {% if request.user.role == 'ADMIN' %}
+                <div class="dashboard-header">
+                    <h3>Linhas Recentes</h3>
+                    
+                </div>
+                <div class="dashboard-table-secondary">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Cidade</th>
+                                <th>Turno</th>
+                                <th>Motorista</th>
+                                <th>Instituições</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for linha in linhas %}
+                                <tr>
+                                    <td>{{linha.nome}}</td>
+                                    <td>{{linha.city}}</td>
+                                    <td>{{linha.periodo}}</td>
+                                    <td>{{linha.motorista.user}}</td>
+                                    <td>{{linha.instituicoes_ofertadas.count}}</td>
+                                    <td>
+                                        {% if linha.is_active %}
+                                            <span class="badge-status active">Ativa</span>
+                                        {% else %}
+                                            <span class="badge-status inactive">Inativa</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% if not linhas %}
+
+                      <p class="dashboard-message">Nenhuma linha encontrada</p>
+                    {% endif %}
+                </div>
+            {% elif request.user.role == 'MANAGER' %}
+                <div class="dashboard-header">
+
+                    <h3>Linhas Recentes</h3>
+                    {% comment %} <a href="#rotas" class="see-more">Ver todas →</a> {% endcomment %}
+                </div>
+                <div class="dashboard-table-secondary">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                {% comment %} <th>Rota</th> {% endcomment %}
+                                <th>Turno</th>
+                                <th>Motorista</th>
+                                <th>Alunos</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for linha in request.user.personel_profile.municipio.first.linhas.all %}
+                                <tr>
+                                    <td>{{linha.nome}}</td>
+                                    {% comment %} <td>{{linha.linha_rota.count}}</td> {% endcomment %}
+                                    <td>{{linha.periodo}}</td>
+                                    <td>{{linha.motorista.user.full_name}}</td>
+                                    <td>{{alunos.count}}</td> <!--não da para pegar issso de forma consistente -->
+                                    <td>
+                                        {% if linha.is_active %}
+                                            <span class="badge-status active">Ativa</span>
+                                        {% else %}
+                                            <span class="badge-status inactive">Inativa</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+                            
+                        </tbody>
+                    </table>
+
+                    {% if not request.user.personel_profile.municipio.first.linhas.all %}
+                     <p class="dashboard-message">Nenhuma linha encontrada</p>
+                     {% endif %}
+
+                </div>
+            {% endif %}
+        </section>
+        {% comment %} <section class="dashboard-notifications">
+            <div class="dashboard-notifications-header">
+                <h4>Notificações <span>2</span></h4>
+                <a href="#" class="see-more">Marcar lidas</a>
+            </div>
+            <div class="dashboard-notifications-content">
+                <div class="notification-card">
+                    <span class="icon-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 4v10"></path>
+                            <circle cx="12" cy="18" r="1"></circle>
+                        </svg>
+                    </span>
+                    <div class="notification-message">
+                        <h4>Rota RT-002 atrasada</h4>
+                        <p>Motorista Marcos Neto reportou 15min de atraso devido ao trânsito</p>
+                    </div>
+                    <p>há 5 min</p>
+                    <span class="unread-sign"></span>
+                </div>
+                <div class="notification-card">
+                    <span class="icon-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="9" cy="8" r="4"></circle>
+                            <path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 8a4 4 0 0 1 0 8"></path>
+                        </svg>
+                    </span>
+                    <div class="notification-message">
+                        <h4>Novo motorista vinculado</h4>
+                        <p>Carlos Silva foi adicionado à sua frota com sucessoo</p>
+                    </div>
+                    <p>há 1h</p>
+                    <span class="unread-sign"></span>
+                </div>
+                <div class="notification-card">
+                    <span class="icon-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="9" cy="8" r="4"></circle>
+                            <path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 8a4 4 0 0 1 0 8"></path>
+                        </svg>
+                    </span>
+                    <div class="notification-message">
+                        <h4>Novo motorista vinculado</h4>
+                        <p>Carlos Silva foi adicionado à sua frota com sucessoo</p>
+                    </div>
+                    <p>há 1h</p>
+                    <span class="unread-sign"></span>
+                </div>
+                <div class="notification-card">
+                    <span class="icon-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="9" cy="8" r="4"></circle>
+                            <path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 8a4 4 0 0 1 0 8"></path>
+                        </svg>
+                    </span>
+                    <div class="notification-message">
+                        <h4>Novo motorista vinculado</h4>
+                        <p>Carlos Silva foi adicionado à sua frota com sucessoo</p>
+                    </div>
+                    <p>há 1h</p>
+                    <span class="unread-sign"></span>
+                </div>
+            </div>
+            <a href="#">Ver todas as Noticações</a>
+        </section> {% endcomment %}
+    </div>
+{% endblock main_content %}
+

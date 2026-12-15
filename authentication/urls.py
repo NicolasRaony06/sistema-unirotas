@@ -35,26 +35,22 @@ para o logout utilize:
 app_name = 'authentication'
 
 urlpatterns = [
-    path('signup/', signup, name='signup'),
     path('login/', signin, name="login"),
     path('elevated/signup/<str:token>/', signup_with_role, name="elevated_signup"),
     path('logout/', LogoutView.as_view(next_page='authentication:login'), name='logout'),
     path('settings/', settings, name="settings"),
-    path('toggle_notification/', toggle_notification, name="toggle_notification"),
     path('my_informations/', my_information, name="my_information"),
     path('change_avatar/', change_avatar, name="change_avatar"),
     path('change_password/', change_password, name="change_password"),
 
-    path('password_reset/', auth_views.PasswordResetView.as_view(
-        template_name='registration/password_reset_form.html',
-        success_url=reverse_lazy('authentication:password_reset_done')
+    path('password_reset/', ResetPasswordFirst.as_view(
     ), name='password_reset'),
 
-    path('password_reset/done/', auth_views.PasswordResetDoneView.as_view(
+    path('password_reset/done/', ResetDone.as_view(
         template_name='registration/password_reset_done.html'
     ), name='password_reset_done'),
 
-    path('reset/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(
+    path('reset/<uidb64>/<token>/', ConfirmReset.as_view(
         template_name='registration/password_reset_confirm.html',
         success_url=reverse_lazy('authentication:password_reset_complete')
     ), name='password_reset_confirm'),

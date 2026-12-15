@@ -1,0 +1,118 @@
+:root {
+    --danger-color: var(--primary-color);
+    --danger-soft: #e8f0fd;
+}
+
+.notif-content {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.notif-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.notif-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: white;
+    color: #03153f;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.notif-btn:hover {
+    background-color: var(--background-color-form);
+}
+
+.notif-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.notif-card {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    background-color: white;
+    border-radius: 10px;
+    border-left: 4px solid transparent;
+    padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.notif-card.is-unread {
+    border-left-color: var(--primary-color);
+}
+
+.notif-main {
+    display: flex;
+    gap: 14px;
+}
+
+.notif-icon {
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--background-color-tertiary);
+    color: var(--primary-color);
+}
+
+.notif-icon.is-alert {
+    background-color: var(--danger-soft);
+    color: var(--danger-color);
+}
+
+.notif-title {
+    font-size: 0.95rem;
+    color: var(--secondary-color);
+}
+
+.notif-description {
+    font-size: 0.85rem;
+    color: var(--muted-text);
+    margin-top: 4px;
+    word-break: break-word;
+}
+
+.notif-status {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: var(--muted-text);
+}
+
+.notif-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+}
+
+.notif-empty {
+    text-align: center;
+    padding: 48px 16px;
+    color: #03153f;
+}
+
+.notif-empty i {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}

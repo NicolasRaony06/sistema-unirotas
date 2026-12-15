@@ -1,0 +1,1875 @@
+:root {
+    --navy-950: #0B1130;
+    --navy-800: #161D45;
+    --blue-500: #3D6BFF;
+    --blue-100: #EAF0FF;
+    --coral-500: #F0483F;
+    --green-600: #2FA84F;
+    --amber-600: #C98A06;
+    --ink-900: #14161F;
+    --grey-500: #8A8FA3;
+    --grey-200: #E7E9F2;
+    --paper: #F3F5FA;
+    --success-100: #E4F7EA;
+    --success-600: #2FA84F;
+    --danger-600: #D93025;
+    --danger-100: #FDE9EA;
+    --blue-600: #2F55E0;
+    --coral-600: #C9332B;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--paper);
+    font-family: 'Manrope', system-ui, sans-serif;
+    color: var(--ink-900);
+}
+
+.app {
+    max-width: 430px;
+    min-height: 100vh;
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+}
+
+@media (min-width: 430px){
+    .app{
+        margin: 0 auto;
+    }
+}
+
+.topbar { padding: 20px 20px 8px; text-align: center; }
+.topbar h1 { margin: 0; font-size: 22px; font-weight: 800; color: var(--navy-950); }
+
+.content {
+    flex: 1;
+    padding: 8px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 90px;
+}
+
+.flash {
+    background: var(--blue-100);
+    color: var(--navy-950);
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* ---- Card da rota (motorista) ---- */
+.route-card { background: var(--navy-950); border-radius: 20px; padding: 18px; color: #fff;}
+.route-card__head { display: flex; align-items: center; gap: 12px; }
+.route-card__bus {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: var(--blue-500);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.route-card__title { flex: 1; }
+.route-card__title h2 { margin: 0; font-size: 17px; font-weight: 800; }
+.route-card__title span { font-size: 11px; color: #A9B0D6; font-weight: 600; }
+.route-card__alert {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--blue-500); color: #fff; border: none;
+    border-radius: 999px; padding: 8px 12px;
+    font-size: 12px; font-weight: 700; font-family: inherit;
+}
+
+.route-card__path {
+    display: flex; align-items: center; gap: 8px;
+    margin: 16px 0; font-size: 14px; font-weight: 700; color: #E4E8FF;
+}
+.route-card__path .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue-500); flex-shrink: 0; }
+.route-card__path .arrow { color: #6C79B8; }
+
+.route-card__meta { display: flex; gap: 28px; padding-top: 14px; border-top: 1px solid #2A3364; }
+.route-card__meta .label { display: block; font-size: 10px; letter-spacing: 0.04em; color: #8891C4; margin-bottom: 3px; }
+.route-card__meta strong { font-size: 13px; }
+
+.route-card__actions { display: flex; gap: 10px; margin-top: 18px; }
+.btn {
+    flex: 1; text-align: center; padding: 12px 10px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; text-decoration: none; border: none;
+    font-family: inherit; cursor: pointer;
+}
+.btn--ghost { background: transparent; color: #fff; border: 1px solid #3A437A; }
+.btn--solid { background: var(--blue-500); color: #fff; }
+.btn--solid:hover { background: var(--blue-600); }
+.btn--solid:focus-visible { outline: 3px solid var(--blue-100); outline-offset: 2px; }
+.btn--solid:active { transform: translateY(1px); }
+.btn--outline {
+    background: transparent;
+    color: var(--blue-500);
+    border: 1.5px solid var(--blue-500);
+}
+.btn--outline:hover { background: var(--blue-100); }
+.btn--outline:focus-visible { outline: 3px solid var(--blue-100); outline-offset: 2px; }
+.btn--danger { background: var(--coral-500); color: #fff; }
+.btn--danger:hover { background: var(--coral-600); }
+.btn--danger:focus-visible { outline: 3px solid var(--danger-100); outline-offset: 2px; }
+.btn--danger:active { transform: translateY(1px); }
+.btn--done { background: #232B58; color: #A9B0D6; }
+.btn--full { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn--block { text-decoration: none; }
+.status-box--success {
+    background: var(--success-100);
+    color: var(--success-600);
+    border-radius: 999px;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+}
+.btn:disabled,
+.btn[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+#moderador {
+    display: inline-block;
+    flex: 0 0 auto;
+    margin: 0 0 0 auto;
+    padding: 10px 16px;
+    white-space: nowrap;
+}
+
+.nav-icon-wrap {
+    position: relative;
+    display: inline-flex;
+}
+
+.nav-badge {
+    position: absolute;
+    top: -2px;
+    right: -3px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #F0483F;
+    border: 2px solid #ffffff;
+}
+
+/* 6 ou mais dias: o botão desce para uma linha própria */
+.route-select-card__meta--wrap {
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+.route-select-card__meta--wrap > div:first-child {
+    flex: 0 1 auto;
+}
+.route-select-card__meta--wrap #moderador {
+    display: block;
+    flex: 1 1 100%;
+    margin: 4px 0 0;
+    padding: 12px 16px;
+    text-align: center;
+}
+
+/* ---- Paradas de hoje (motorista) ---- */
+.stops {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+.stops__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.stops__head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.stops__head span { font-size: 12px; color: var(--grey-500); font-weight: 600; }
+.progress {
+    width: 100%;
+    height: 8px; /* Altura da barra */
+    background-color: #e5e7eb; /* Cor de fundo (cinzento claro) */
+    border-radius: 8px;
+    margin: 16px 0; /* Espaçamento entre o cabeçalho e a lista */
+    overflow: hidden;
+}
+.progress__bar {
+    height: 100%;
+    background-color: #10b981; /* Cor da barra preenchida (verde) */
+    border-radius: 8px;
+    transition: width 0.4s ease; /* Animação suave ao crescer */
+}
+
+
+
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { position: relative; padding: 12px 14px 12px 26px; margin-bottom: 8px; border-radius: 14px; }
+.timeline li::before {
+    content: ''; position: absolute; left: 6px; top: 18px;
+    width: 8px; height: 8px; border-radius: 50%; background: var(--grey-200);
+    z-index: 2;
+}
+.timeline li.done::before { background: var(--green-600); }
+.timeline li.active { background: var(--blue-100); }
+.timeline li.active::before { background: var(--blue-500); }
+
+.timeline li:not(:last-child)::after {
+    content: ''; position: absolute; left: 9px; top: 26px;
+    width: 2px; height: calc(100% + 6px); background: var(--grey-200);
+    z-index: 1;
+}
+.timeline li.done:not(:last-child)::after {
+    background: var(--green-600);
+}
+
+.stop-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.stop-row strong { font-size: 13.5px; }
+.stop-row small { display: block; color: var(--grey-500); font-size: 11.5px; margin-top: 2px; }
+.tag { font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+.tag--feito { color: var(--green-600); }
+.tag--espera { color: var(--amber-600); }
+.tag--checkin { background: var(--navy-950); color: #fff; }
+
+/* ---- Aluno moderador (motorista) ---- */
+.moderator {
+    background: var(--blue-100);
+    border-radius: 18px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+}
+.moderator,
+.moderator:visited,
+.moderator:hover,
+.moderator:active {
+    text-decoration: none;
+    color: inherit;
+}
+.moderator__icon {
+    width: 38px; height: 38px; border-radius: 50%; background: var(--blue-500);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.moderator__info { flex: 1; }
+.moderator__info span { display: block; font-size: 11px; color: var(--grey-500); font-weight: 600; }
+.moderator__info strong { font-size: 14px; color: var(--blue-500); }
+.moderator__trocar {
+    background: var(--navy-950);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    text-decoration: none;
+    display: inline-block;
+}
+.moderator__trocar,
+.moderator__trocar:visited,
+.moderator__trocar:hover,
+.moderator__trocar:active {
+    color: #fff;
+    text-decoration: none;
+}
+
+.empty { text-align: center; color: var(--grey-500); font-size: 14px; padding: 40px 0; }
+
+/* ---- Navegação inferior ---- */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    
+    /* Centraliza e limita o tamanho da navbar */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 500px; /* Ajuste este valor para ser EXATAMENTE igual ao max-width da sua classe .app */
+    
+    background-color: #ffffff;
+    z-index: 999;
+    
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 12px 0;
+    border-top: 1px solid var(--grey-200);
+}
+.bottom-nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px; /* Espaço entre o SVG e o texto */
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--grey-500); /* Cor cinzenta para os inativos */
+    text-decoration: none;
+}
+
+/* Cor azul para o link que estiver ativo (se utilizar uma classe para isso) */
+.bottom-nav a.active {
+    color: var(--blue-500);
+}
+
+/* ---- Cabeçalho com seta de voltar ---- */
+.topbar-alunos {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    justify-content: center;
+}
+.topbar-alunos h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--navy-950);
+}
+.topbar-back {
+    position: absolute;
+    left: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(11, 17, 48, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--navy-950);
+    text-decoration: none;
+}
+
+/* ---- Card resumo (lista de alunos/moderadores) ---- */
+.summary-card {
+    background: var(--navy-950);
+    border-radius: 20px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #fff;
+}
+.summary-card__total .label {
+    display: block;
+    font-size: 12px;
+    color: #A9B0D6;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+.summary-card__total .value {
+    font-size: 32px;
+    font-weight: 800;
+}
+.summary-card__stats {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
+}
+.stat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    color: var(--ink-900);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+}
+.stat .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+.stat--ok .dot { background: var(--green-600); }
+.stat--pending .dot { background: var(--coral-500); }
+
+/* ---- Grupos por instituição ---- */
+.group__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 4px 10px;
+}
+.group__title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink-900);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.badge {
+    background: var(--blue-100);
+    color: var(--blue-500);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+}
+.badge-success {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background-color: #dcfce7;
+    color: #15803d;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 20px; /* Empurra a tag para a direita se houver espaço */
+}
+.group__ratio {
+    font-size: 12px;
+    color: var(--grey-500);
+    font-weight: 600;
+}
+
+/* ---- Linha de aluno ---- */
+.student-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.student-row {
+    background: #fff;
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.student-row__avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--blue-100);
+    color: var(--blue-500);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.student-row__name {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-900);
+}
+.status-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.status-pill--presente {
+    background: #E4F7EA;
+    color: var(--green-600);
+}
+.status-pill--pendente {
+    background: #FDE9EA;
+    color: var(--coral-500);
+}
+.student-row--selectable {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+.student-row--selectable,
+.student-row--selectable:visited,
+.student-row--selectable:hover,
+.student-row--selectable:active {
+    text-decoration: none;
+    color: inherit;
+}
+
+.radio-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid #d3d3d3;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.radio-check--on {
+    background: var(--blue-500);
+    border-color: var(--blue-500);
+}
+
+/* ---- Cabeçalho de saudação (aluno) ---- */
+.greeting {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+}
+.greeting__avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--blue-100);
+    flex-shrink: 0;
+    overflow: hidden;
+}
+.greeting__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.greeting strong { display: block; font-size: 15px; font-weight: 800; color: var(--ink-900); }
+.greeting span { font-size: 12px; color: var(--grey-500); font-weight: 600; }
+
+/* ---- Card do próximo ônibus (aluno) ---- */
+.eta-card {
+    background: var(--navy-950);
+    border-radius: 20px;
+    padding: 18px;
+    color: #fff;
+    margin-bottom: -14px;
+    padding-bottom: 30px;
+}
+.eta-card__row { display: flex; align-items: center; gap: 12px; }
+.eta-card__icon {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--blue-500);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.eta-card__main { flex: 1; }
+.eta-card__dest { text-align: right; padding-left: 14px; border-left: 1px solid #2A3364; }
+.eta-card__label { display: block; font-size: 10px; letter-spacing: 0.04em; color: #8891C4; margin-bottom: 2px; }
+.eta-card__time { display: block; font-size: 19px; font-weight: 800; line-height: 1.3; }
+.eta-card__sub { display: block; font-size: 11px; color: #A9B0D6; margin-top: 2px; }
+.eta-card__dest strong { display: block; font-size: 15px; margin: 2px 0; }
+
+
+/* ---- Card do próximo ônibus (aluno) ---- */
+.route-card {
+    background: var(--navy-950);
+    border-radius: 20px;
+    padding: 18px;
+    color: #fff;
+    margin-bottom: -14px;
+    padding-bottom: 30px;
+}
+.route-card__row { display: flex; align-items: center; gap: 12px; }
+.route-card__icon {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--blue-500);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.route-card__main { flex: 1; }
+.route-card__dest { text-align: right; padding-left: 14px; border-left: 1px solid #2A3364; }
+.route-card__label { display: block; font-size: 10px; letter-spacing: 0.04em; color: #8891C4; margin-bottom: 2px; }
+.route-card__time { display: block; font-size: 19px; font-weight: 800; line-height: 1.3; }
+.route-card__sub { display: block; font-size: 11px; color: #A9B0D6; margin-top: 2px; }
+.route-card__dest strong { display: block; font-size: 15px; margin: 2px 0; }
+
+
+
+/* ---- Botão flutuante branco (sobrepõe o card navy) ---- */
+.btn-float {
+    position: relative;
+    z-index: 2;
+    background: #fff;
+    border-radius: 999px;
+    padding: 14px 8px 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy-950);
+    text-decoration: none;
+    box-shadow: 0 6px 16px rgba(11, 17, 48, 0.12);
+}
+.btn-float__icon {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--blue-100); color: var(--blue-500);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+
+/* ---- Card "Vai viajar hoje?" (aluno) ---- */
+.presence-card { background: #fff; border-radius: 20px; padding: 18px; }
+.presence-card h3 { margin: 0 0 2px; font-size: 15px; font-weight: 800; }
+.presence-card p { margin: 0 0 16px; font-size: 12px; color: var(--grey-500); }
+.presence-card__fields {
+    display: flex; gap: 16px;
+    padding-bottom: 16px; margin-bottom: 16px;
+    border-bottom: 1px solid var(--grey-200);
+}
+.presence-field { flex: 1; display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.presence-field__icon {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--blue-100); color: var(--blue-500);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+}
+.presence-field__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.presence-field__text small { font-size: 10px; color: var(--blue-500); font-weight: 700; }
+
+.presence-field__select {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 20px;
+    width: 100%;
+}
+
+#direcao{
+    border: none;
+    -webkit-appearance: none;
+
+    -moz-appearance: none;
+    appearance: none;
+    display: block;
+    box-sizing: border-box;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--navy-950);
+    padding: 4px 50px 4px 0;
+    margin: 0;
+    width: 100%;
+    min-width: 60px;
+    max-width: 100%;
+    cursor: pointer;
+}
+
+.presence-field__select input {
+    -webkit-appearance: none;
+
+    -moz-appearance: none;
+    appearance: none;
+    display: block;
+    box-sizing: border-box;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--navy-950);
+    padding: 4px 50px 4px 0;
+    margin: 0;
+    width: 100%;
+    min-width: 60px;
+    max-width: 100%;
+    cursor: pointer;
+}
+.presence-field__chevron {
+    position: absolute;
+    right: 0;
+    color: var(--grey-500);
+    pointer-events: none;
+}
+input[type='time']::-webkit-calendar-picker-indicator{
+    display: none;
+}
+
+/* ---- Rota do ônibus (mini timeline horizontal, aluno) ---- */
+.route-mini { background: #fff; border-radius: 20px; padding: 18px 14px; }
+.route-mini h3 { margin: 0 0 20px; font-size: 15px; font-weight: 800; padding: 0 4px; }
+
+/* 1. Track: ganha margem no topo para dar espaço aos balões que ficarão acima da linha */
+.route-mini__track { 
+    display: flex; 
+    align-items: flex-start; /* Mantém os círculos no topo e os textos pendurados para baixo */
+    margin-top: 36px; /* Espaço para as pílulas "voadoras" */
+    margin-bottom: 6px; 
+    position: relative; 
+}
+
+/* 2. A LINHA PRINCIPAL: agora gerada automaticamente por trás de tudo */
+.route-mini__track::before {
+    content: "";
+    position: absolute;
+    top: 12px; /* Centraliza perfeitamente com os ícones de 28px */
+    left: 24px; 
+    right: 24px;
+    height: 4px; /* Linha mais grossa como na foto 2 */
+    background: var(--blue-500); /* Linha azul sólida */
+    z-index: 1;
+}
+
+/* 3. Paradas (nós) */
+.route-mini__stop { 
+    display: flex; flex-direction: column; align-items: center; gap: 6px; 
+    width: 54px; text-align: center; flex-shrink: 0;
+    position: relative; z-index: 2;
+}
+.route-mini__stop-label { font-size: 9px; color: var(--grey-500); font-weight: 700; line-height: 1.3; }
+
+/* 4. Bolinhas intermediárias centralizadas na linha grossa */
+.route-mini__dot { 
+    width: 18px; height: 18px; /* Ligeiramente maiores para acompanhar a linha grossa */
+    border-radius: 50%; background: var(--blue-500); flex-shrink: 0; 
+    margin-top: 5px; /* (28 - 18) / 2 = 5px para alinhar com os ícones maiores */
+}
+
+/* 5. Ícones das pontas (Origem e Destino) */
+.route-mini__dot--home, .route-mini__dot--end { 
+    width: 28px; height: 28px; 
+    display: flex; align-items: center; justify-content: center; 
+    border-radius: 50%; /* Garante o formato circular igual à foto 2 */
+}
+.route-mini__dot--home { background: var(--blue-500); }
+.route-mini__dot--end { background: var(--grey-200); color: var(--navy-950); }
+
+/* 6. Espaçamento entre as paradas: serve de base para os balões */
+.route-mini__gap { 
+    flex: 1; 
+    height: 28px; /* Mesma altura do ícone principal */
+    position: relative; z-index: 2;
+    display: flex; justify-content: center; 
+}
+
+/* 7. BALÕES DE TEMPO: flutuam acima com um "pino" conectando à linha */
+.route-mini__pill { 
+    position: absolute;
+    bottom: 100%; /* Joga o balão para cima da linha */
+    margin-bottom: 4px; /* Distância do balão até a linha imaginária do topo do ícone */
+    background: var(--grey-200); /* Fundo cinza claro da foto 2 */
+    color: var(--navy-950); 
+    font-size: 10px; font-weight: 700; 
+    padding: 4px 8px; border-radius: 999px; white-space: nowrap; 
+}
+
+/* O "pino" vertical do balão normal que desce até a linha azul */
+.route-mini__pill::after {
+    content: "";
+    position: absolute;
+    top: 100%; /* Nasce no fundo do balão */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 18px; /* Desce até o meio da linha azul principal */
+    background: var(--grey-200);
+    z-index: -1;
+}
+
+/* Balão do Ônibus (Destacado em azul) */
+.route-mini__pill--bus { 
+    display: flex; align-items: center; gap: 4px; 
+    background: var(--blue-500); color: #fff; 
+    margin-bottom: 8px; /* Fica um pouco mais alto que os outros para se destacar */
+}
+
+/* O "pino" vertical azul do balão do ônibus */
+.route-mini__pill--bus::after {
+    background: var(--blue-500);
+    height: 22px; /* Como ele é mais alto, o pino precisa ser mais longo para alcançar a linha */
+}
+
+/* ---- Card do ônibus da rota (aluno) ---- */
+.bus-card { background: #fff; border-radius: 18px; padding: 14px; display: flex; align-items: center; gap: 12px; }
+.bus-card__thumb {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: var(--navy-950); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.bus-card__info { display: flex; flex-direction: column; gap: 5px; }
+.bus-card__title { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.bus-card__info small { color: var(--grey-500); font-size: 11.5px; display: flex; align-items: center; gap: 5px; }
+.bus-card__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-600); display: inline-block; }
+
+.badge--blue { background: var(--blue-100); color: var(--blue-500); font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+
+/* ---- Card de seleção de rota (carrossel) ---- */
+.route-select-card {
+    background: var(--navy-950);
+    border-radius: 20px;
+    padding: 18px;
+    color: #fff;
+}
+.route-select-card__head { display: flex; align-items: center; gap: 12px; }
+.route-select-card__bus {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: var(--blue-500);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.route-select-card__title { flex: 1; }
+.route-select-card__title h2 { margin: 0; font-size: 17px; font-weight: 800; }
+.route-select-card__title span { font-size: 11px; color: #A9B0D6; font-weight: 600; }
+.badge--active { background: var(--blue-500); color: #fff; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+
+.route-select-card__path {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 16px 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #2A3364;
+}
+.route-select-card__path-text {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #E4E8FF;
+}
+.route-select-card__path .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue-500); flex-shrink: 0; }
+.route-select-card__path .arrow { color: #6C79B8; }
+
+.route-select-card__next {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    text-decoration: none;
+}
+
+.route-select-card__meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.route-select-card__meta .label { display: block; font-size: 10px; letter-spacing: 0.04em; color: #8891C4; margin-bottom: 3px; }
+.route-select-card__meta strong { font-size: 13px; }
+.route-select-card__meta div:first-child strong {
+    white-space: normal;
+}
+.route-select-card__meta > div:first-child {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.route-select-card__meta > div:nth-child(2) strong {
+    white-space: nowrap;
+}
+.route-select-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--grey-500);
+    padding: 0 10px;
+}
+
+/* ==========================================
+   CARD SUPERIOR (ETA CARD - AJUSTE FINAL)
+   ========================================== */
+
+.eta-card {
+    background-color: #3D6BFF !important;
+    border-radius: 20px;
+    padding: 20px;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 0px;
+}
+
+.eta-card__row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.eta-card__icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+/* Coluna Esquerda */
+.eta-card__main {
+    flex: 1;
+    padding-left: 12px;
+    display: flex;
+    flex-direction: column;
+    border: none !important; /* Remove qualquer borda herdada */
+}
+
+.eta-card__label {
+    display: block;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+    line-height: 1.0;
+}
+
+
+.route-card__arrival-label{
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-top: 2px;
+    line-height: 1.1;
+}
+.eta-card__arrival-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-top: 2px;
+    line-height: 1.1;
+}
+
+.eta-card__time {
+    display: block;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1;
+    margin: 2px 0 4px;
+    color: #ffffff;
+    letter-spacing: -0.5px;
+}
+
+.eta-card__sub {
+    display: block;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+}
+
+/* LINHA BRANCA DIVISÓRIA ÚNICA AO CENTRO */
+.eta-card__divider {
+    width: 2px !important;
+    height: 70px !important;
+    background-color: #ffffff !important;
+    margin: 0 16px !important;
+    border: none !important;
+    flex-shrink: 0;
+    opacity: 0.9;
+}
+
+/* Coluna Direita (Destino) */
+.eta-card__dest {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border: none !important; /* Elimina totalmente a barra preta da direita */
+    border-left: none !important;
+    border-right: none !important;
+    outline: none !important;
+}
+
+.eta-card__dest-name {
+    display: block;
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.1;
+    margin: 4px 0;
+    color: #ffffff;
+}
+
+/* Botão em Pílula */
+.btn-eta-details {
+    background: transparent;
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    border-radius: 999px;
+    color: #ffffff;
+    padding: 5px 5px 5px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.2s;
+}
+
+.btn-route-details {
+    margin-top: 10px;
+    background: transparent;
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    border-radius: 999px;
+    color: #ffffff;
+    padding: 5px 5px 5px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.2s;
+}
+
+.btn-eta-details:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.btn-eta-details__circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.presence-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+.presence-info strong {
+    color: var(--ink-900);
+    font-weight: 700;
+}
+.presence-info__dot {
+    margin: 0 6px;
+    color: var(--grey-200);
+}
+
+.presence-card form + form {
+    margin-top: 10px;
+}
+
+/* Agrupa o status e o botão, permitindo controlar o espaço exato entre eles */
+.status-action-group {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Ajuste este valor para aproximar ou afastar o botão do texto 'Concluido' */
+}
+
+/* Tamanho do botão reduzido */
+.btn-voltar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;          /* Reduzido de 36px para 28px */
+    height: 28px;         /* Reduzido de 36px para 28px */
+    background-color: #ef4444; 
+    border-radius: 6px;   /* Arredondamento um pouco menor para combinar com o novo tamanho */
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    margin-left: 0;       /* Margem removida, pois o 'gap' da classe acima já faz o espaçamento */
+}
+
+/* Tamanho do ícone SVG reduzido proporcionalmente */
+.btn-voltar svg {
+    width: 14px;          
+    height: 14px;
+}
+
+.btn-voltar:hover {
+    background-color: #dc2626; 
+}
+
+.btn-voltar:active {
+    transform: scale(0.95); 
+}
+
+
+
+.trip-box {
+    background-color: #0f172a; /* Tom escuro elegante do UniRota */
+    border-radius: 16px;
+    padding: 20px;
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 16px; /* Ideal para listas de divs */
+}
+
+.trip-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 12px;
+}
+
+.trip-badge-icon {
+    background: #2563eb;
+    color: white;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.trip-titles {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.trip-line-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.trip-bus-info {
+    font-size: 0.85rem;
+    color: #94a3b8;
+}
+
+.trip-direction-badge {
+    background: rgba(37, 99, 235, 0.15);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+}
+
+.trip-body {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+}
+
+.trip-time-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 110px;
+}
+
+.trip-section-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: #94a3b8;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.trip-main-time {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #f8fafc;
+    line-height: 1;
+}
+
+.trip-vertical-divider {
+    width: 1px;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.trip-dest-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex-grow: 1;
+}
+
+.trip-institutions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 4px;
+}
+
+.trip-institution-item {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.trip-city-sub {
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+.trip-action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: transparent;
+    border: 2px solid #2563eb;
+    color: #ffffff;
+    padding: 12px 18px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease-in-out;
+}
+
+.trip-action-btn:hover {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+.trip-action-icon {
+    display: flex;
+    align-items: center;
+    color: inherit;
+
+}
+.presence-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.presence-header--success {
+    color: #15803d; /* Verde escuro de sucesso */
+}
+
+.presence-header--success h3 {
+    margin: 0;
+    color: inherit;
+}
+/* Botão com fundo preenchido suave (Azul Claro) */
+.btn--tonal-blue {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: none;
+}
+
+.btn--tonal-blue:hover {
+    background-color: #dbeafe;
+}
+
+/* Botão destrutivo apenas em texto (Sem fundo) */
+.btn--text-danger {
+    background-color: transparent;
+    color: #dc2626;
+    border: none;
+
+}
+/* ===== Menu de três pontinhos do route-card ===== */
+.route-card__menu {
+    margin-left: -4px;    
+    position: relative;
+    flex-shrink: 0;
+}
+
+.route-card__menu summary {
+    list-style: none;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #fff;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.route-card__menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.route-card__menu summary:hover,
+.route-card__menu[open] summary {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.route-card__dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    min-width: 160px;
+    background: #1a2250;
+    border: 1px solid #2f3a73;
+    border-radius: 10px;
+    padding: 4px;
+    z-index: 20;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.route-card__dropdown a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* Pausar: amarelo */
+.route-card__dropdown a.is-pause {
+    color: #ffc93c;
+}
+.route-card__dropdown a.is-pause:hover {
+    background: rgba(255, 201, 60, 0.12);
+}
+
+/* Cancelar: coral (original) */
+.route-card__dropdown a.is-cancel {
+    color: #ff7a72;
+}
+.route-card__dropdown a.is-cancel:hover {
+    background: rgba(255, 122, 114, 0.12);
+}
+
+
+
+/*==================================================
+/*=================Modal============================
+/*==================================================
+
+/* Fundo escuro atrás do modal */
+.app-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.app-modal-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Caixa branca do modal */
+.app-modal {
+    position: relative;
+    background: #ffffff;
+    width: 100%;
+    max-width: 360px;
+    border-radius: 20px;
+    padding: 28px 24px 24px;
+    text-align: center;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    transform: scale(0.95);
+    transition: transform 0.2s ease;
+}
+
+.app-modal-backdrop.is-open .app-modal {
+    transform: scale(1);
+}
+
+/* Botão X no canto superior direito */
+.app-modal__close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.app-modal__close:hover {
+    color: #475569;
+    background-color: #f1f5f9;
+}
+
+/* Cores de cada variação */
+.app-modal--danger {
+    --modal-accent: #ff5a52;
+    --modal-accent-bg: rgba(255, 122, 114, 0.15);
+    --modal-confirm-bg: #dc2626;
+    --modal-confirm-text: #fff;
+}
+
+.app-modal--warning {
+    --modal-accent: #e6a800;
+    --modal-accent-bg: rgba(255, 201, 60, 0.2);
+    --modal-confirm-bg: #ffc93c;
+    --modal-confirm-text: #1a2250;
+}
+
+/* Ícone */
+.app-modal__icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--modal-accent-bg);
+    color: var(--modal-accent);
+}
+
+.app-modal__btn--confirm {
+    background: var(--modal-confirm-bg);
+    color: var(--modal-confirm-text);
+}
+
+.app-modal__icon svg {
+    display: block;
+    transform: translateY(-1px);
+}
+
+/* Textos */
+.app-modal__title {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.app-modal__message {
+    margin: 0 0 24px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #64748b;
+}
+
+/* Botões empilhados */
+.app-modal__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.app-modal__btn {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.app-modal__btn:active {
+    transform: scale(0.98);
+}
+
+.app-modal__btn--cancel {
+    background-color: #f1f5f9;
+    color: #334155;
+}
+
+.app-modal__btn--cancel:hover {
+    background-color: #e2e8f0;
+}
+
+/* --- VARIAÇÕES DOS 3 TIPOS DE POP-UP --- */
+
+/* 1. Perigo / Cancelamento (Vermelho - igual à imagem) */
+.app-modal--danger .app-modal__icon {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+.app-modal--danger .app-modal__btn--confirm {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+.app-modal--danger .app-modal__btn--confirm:hover {
+    background-color: #b91c1c;
+}
+
+/* 2. Aviso (Amarelo/Laranja - para usar depois) */
+.app-modal--warning .app-modal__icon {
+    background-color: #fef3c7;
+    color: #d97706;
+}
+.app-modal--warning .app-modal__btn--confirm {
+    background-color: #d97706;
+    color: #ffffff;
+}
+
+/* 3. Informação / Confirmação padrão (Azul - para usar depois) */
+.app-modal--info .app-modal__icon {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+.app-modal--info .app-modal__btn--confirm {
+    background-color: #1d4ed8;
+    color: #ffffff;
+}
+
+/* 4. Sucesso (Verde) */
+.app-modal--success .app-modal__icon {
+    background-color: #dcfce7;
+    color: #16a34a;
+}
+.app-modal--success .app-modal__btn--confirm {
+    background-color: #16a34a;
+    color: #ffffff;
+}
+.app-modal--success .app-modal__btn--confirm:hover {
+    background-color: #15803d;
+}
+/* Sucesso tem apenas um botão */
+.app-modal--success .app-modal__btn--cancel {
+    display: none;
+}
+/* Troca o ícone de alerta pelo check */
+.app-modal .app-modal__icon-check,
+.app-modal--success .app-modal__icon-alert {
+    display: none;
+}
+.app-modal--success .app-modal__icon-check {
+    display: block;
+}
+
+.empty-routes {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 60vh;
+    padding: 32px 20px;
+    font-family: 'Manrope', system-ui, sans-serif;
+}
+
+.empty-routes__icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background-color: #eff6ff;
+    color: #1d5bd1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+
+.empty-routes h2 {
+    font-size: 17px;
+    font-weight: 800;
+    color: #03153F;
+    margin: 0 0 6px;
+}
+
+.empty-routes p {
+    font-size: 13px;
+    font-weight: 500;
+    color: #64748b;
+    line-height: 1.45;
+    max-width: 270px;
+    margin: 0;
+}
+
+/*==================================================
+/*================= Modal Notificação ===============
+/*==================================================*/
+
+/* Fundo escuro atrás do modal */
+.notif-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.notif-modal-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Caixa branca do modal */
+.notif-modal {
+    position: relative;
+    background: #ffffff;
+    width: 100%;
+    max-width: 450px;
+    border-radius: 20px;
+    padding: 28px 24px 24px;
+    text-align: center;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    transform: scale(0.95);
+    transition: transform 0.2s ease;
+}
+
+.notif-modal-backdrop.is-open .notif-modal {
+    transform: scale(1);
+}
+
+/* Botão X */
+.notif-modal__close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.notif-modal__close:hover {
+    color: #475569;
+    background-color: #f1f5f9;
+}
+
+/* Cores das variações */
+.notif-modal--danger {
+    --modal-accent: #ff5a52;
+    --modal-accent-bg: rgba(255, 122, 114, 0.15);
+    --modal-confirm-bg: #dc2626;
+    --modal-confirm-text: #fff;
+}
+
+.notif-modal--warning {
+    --modal-accent: #e6a800;
+    --modal-accent-bg: rgba(255, 201, 60, 0.2);
+    --modal-confirm-bg: #ffc93c;
+    --modal-confirm-text: #1a2250;
+}
+
+.notif-modal--info {
+    --modal-accent: #1d4ed8;
+    --modal-accent-bg: #dbeafe;
+    --modal-confirm-bg: #1d4ed8;
+    --modal-confirm-text: #fff;
+}
+
+.notif-modal--success {
+    --modal-accent: #16a34a;
+    --modal-accent-bg: #dcfce7;
+    --modal-confirm-bg: #16a34a;
+    --modal-confirm-text: #fff;
+}
+
+/* Ícone */
+.notif-modal__icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--modal-accent-bg);
+    color: var(--modal-accent);
+}
+
+.notif-modal__icon svg {
+    display: block;
+    transform: translateY(-1px);
+}
+
+/* Textos */
+.notif-modal__title {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.notif-modal__message {
+    margin: 0 0 24px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #64748b;
+}
+
+/* Campos do formulário */
+.notif-modal form p {
+    text-align: left;
+}
+
+/* Botões */
+.notif-modal__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.notif-modal__btn {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.notif-modal__btn:active {
+    transform: scale(0.98);
+}
+
+.notif-modal__btn--confirm {
+    background: var(--modal-confirm-bg);
+    color: var(--modal-confirm-text);
+}
+
+.notif-modal__btn--cancel {
+    background-color: #f1f5f9;
+    color: #334155;
+}
+
+.notif-modal__btn--cancel:hover {
+    background-color: #e2e8f0;
+}
+
+/* Perigo */
+.notif-modal--danger .notif-modal__icon {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+
+.notif-modal--danger .notif-modal__btn--confirm {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+
+.notif-modal--danger .notif-modal__btn--confirm:hover {
+    background-color: #b91c1c;
+}
+
+/* Aviso */
+.notif-modal--warning .notif-modal__icon {
+    background-color: #fef3c7;
+    color: #d97706;
+}
+
+.notif-modal--warning .notif-modal__btn--confirm {
+    background-color: #d97706;
+    color: #ffffff;
+}
+
+/* Informação */
+.notif-modal--info .notif-modal__icon {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+.notif-modal--info .notif-modal__btn--confirm {
+    background-color: #1d4ed8;
+    color: #ffffff;
+}
+
+/* Sucesso */
+.notif-modal--success .notif-modal__icon {
+    background-color: #dcfce7;
+    color: #16a34a;
+}
+
+.notif-modal--success .notif-modal__btn--confirm {
+    background-color: #16a34a;
+    color: #ffffff;
+}
+
+.notif-modal--success .notif-modal__btn--confirm:hover {
+    background-color: #15803d;
+}
+
+/* Sucesso tem apenas um botão */
+.notif-modal--success .notif-modal__btn--cancel {
+    display: none;
+}
+
+/* Troca o ícone de alerta pelo check */
+.notif-modal .notif-modal__icon-check,
+.notif-modal--success .notif-modal__icon-alert {
+    display: none;
+}
+
+.notif-modal--success .notif-modal__icon-check {
+    display: block;
+}
+
+
+
+#app-modal-form {
+    margin-top: 1rem;
+    text-align: left;
+}
+
+#app-modal-form p {
+    margin: 0 0 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+#app-modal-form label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: inherit;
+    opacity: 0.9;
+}
+
+.app-modal__input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.6rem 0.75rem;
+    font-family: inherit;
+    font-size: 0.925rem;
+    line-height: 1.4;
+    color: inherit;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.app-modal__input:focus {
+    border-color: currentColor;
+    box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.22);
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.app-modal__input--textarea {
+    min-height: 96px;
+    resize: vertical;
+}
+
+#app-modal-form .errorlist {
+    list-style: none;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    font-size: 0.8rem;
+    color: #ef4444;
+}
+
+#app-modal-form .app-modal__actions {
+    margin-top: 1.15rem;
+}
+
+#notification-modal {
+    visibility: hidden;
+}
