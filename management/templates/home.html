@@ -91,7 +91,7 @@
                                     {% comment %} <td>{{linha.linha_rota.count}}</td> {% endcomment %}
                                     <td>{{linha.periodo}}</td>
                                     <td>{{linha.motorista.user.full_name}}</td>
-                                    <td>N/A</td> <!--não da para pegar issso de forma consistente -->
+                                    <td>{{alunos.count}}</td> <!--não da para pegar issso de forma consistente -->
                                     <td>
                                         {% if linha.is_active %}
                                             <span class="badge-status active">Ativa</span>

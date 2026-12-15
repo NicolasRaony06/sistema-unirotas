@@ -1,3 +1,8 @@
+<<<<<<< HEAD
+# sistema-unirotas
+.
+.
+=======
 # UniRota
 
 Sistema web para apoiar a gestão de rotas e do transporte universitário. O projeto é desenvolvido com Django e organiza suas funcionalidades em aplicativos independentes.
@@ -85,3 +90,4 @@ python manage.py test
 ## Arquivos estáticos e mídia
 
 O projeto contém recursos estáticos em `static/` e arquivos de mídia em `media/`. Em produção, configure o servidor e as definições do Django para servir esses arquivos de acordo com o ambiente.
+>>>>>>> b950cf63d889e004eab87bd3e11516faf19d28bf

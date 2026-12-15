@@ -32,6 +32,8 @@ from django.forms import inlineformset_factory
 @role_required(allowed_roles=[UserRole.ADMIN, UserRole.MANAGER])
 def home(request):
 
+    alunos_das_linhas = StudentProfile.objects.none()
+
     if request.user.role == "ADMIN":
         last_municipios = request.session.get("last_metric_city", 0)
         last_gestores = request.session.get("last_metric_manager", 0)
@@ -44,7 +46,10 @@ def home(request):
         request.session[f"last_metric_student"] = total_estudantes
         metricas = [[total_municipios, total_municipios - last_municipios], [total_gestores, total_gestores - last_gestores], [total_estudantes, total_estudantes - last_estudantes]]
     else:
- 
+        linhas_gestor = Linha.objects.filter( city=request.user.personel_profile.city)
+
+        alunos_das_linhas = StudentProfile.objects.filter(viagens__viagem__rota__linha__in=linhas_gestor).select_related("user").distinct()
+
         total_usuarios = UsuarioDaViagem.objects.filter(viagem__rota__linha__in=Linha.objects.filter(city=request.user.personel_profile.city).all()).all().count()
         total_onibus = Bus.objects.filter(city=request.user.personel_profile.city).all().count()
         last_usuarios = request.session.get("last_trip_user", 0)
@@ -65,6 +70,7 @@ def home(request):
         'municipios': Municipio.objects.all().count(),
         'full_name' : request.user.full_name,
         'data': timezone.now(),
+        'alunos':alunos_das_linhas,
     }
 
     return render(request, "home.html", context)
