@@ -146,20 +146,26 @@ def criar_municipio(request):
 def adicionar_municipio(request):
     if request.method == 'POST':
         form = MunicipioForm(request.POST)
+        municipio_gestor = Municipio.objects.filter(gestor=request.user.personel_profile).first()
 
-        if form.is_valid():
-            municipio = form.save(commit=False)
-
-            if request.user.role == UserRole.MANAGER:
-                municipio.ofertado_pelo_sistema = False
-                municipio.save()
-
-                municipio_gestor = Municipio.objects.filter(gestor=request.user.personel_profile).first()
-                municipio_gestor.municipios_relacionados.add(municipio)
-                messages.success(request, "Município cadastrado com sucesso.")    
-                return redirect('management:localizacoes')
+        municipio = Municipio.objects.filter(codigo_ibge=request.POST.get("codigo_ibge")).first()
+        if municipio:
+            municipio_gestor.municipios_relacionados.add(municipio)
+            messages.success(request, "Município cadastrado com sucesso.")    
+            return redirect('management:localizacoes')
         else:
-            return render(request, 'cadastro_municipio.html', {'form': form, 'erro': 'Dados inválidos'})
+            if form.is_valid():
+                municipio = form.save(commit=False)
+
+                if request.user.role == UserRole.MANAGER:
+                    municipio.ofertado_pelo_sistema = False
+                    municipio.save()
+
+                    municipio_gestor.municipios_relacionados.add(municipio)
+                    messages.success(request, "Município cadastrado com sucesso.")    
+                    return redirect('management:localizacoes')
+            else:
+                return render(request, 'cadastro_municipio.html', {'form': form, 'erro': 'Dados inválidos'})
 
     else:
         form = MunicipioForm()
