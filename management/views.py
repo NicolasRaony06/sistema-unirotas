@@ -211,7 +211,7 @@ def homologar_mun(request,id):
         municipio_buscado = Municipio.objects.filter(id=id).first()
         if municipio_buscado is None:
             return HttpResponse("Municipio não encontrado")
-        municipio_buscado.ofertado_pelo_sistema = True
+        municipio_buscado.ofertado_pelo_sistema = not municipio_buscado.ofertado_pelo_sistema
         municipio_buscado.save()
         return redirect('management:municipios')
     
