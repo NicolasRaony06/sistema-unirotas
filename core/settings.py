@@ -18,7 +18,7 @@ import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-
+load_dotenv()
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
@@ -101,6 +101,7 @@ if DATABASE_URL:
             ssl_require=True,
         ),
     }
+    print("conectado ao servidor")
 else:
     DATABASES = {
         "default": {
@@ -148,6 +149,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 ]
 
+
 LOGIN_URL = 'authentication:login' #User não autenticado, e chamado pelo @login_required
 
 # Internationalization
@@ -173,6 +175,8 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 MEDIA_URL = '/media/'
 
 STATIC_URL = 'static/'
+
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static')
