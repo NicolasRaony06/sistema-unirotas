@@ -359,3 +359,65 @@
     align-items: center;
     gap: 0.3rem;
 }
+
+
+@media (min-width: 768px) {
+    body {
+        background-color: #bfdbfe; /* Tom azulado de fundo da tela inteira no desktop */
+    }
+
+    .step-indicator-container {
+            left: 0;
+            top: 0;
+            right: 0;
+            background-color: rgba(255, 255, 255, 0.3);
+            z-index: 33333;
+            margin: auto;
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+            margin-top: 0.5rem;
+        }
+    
+    .mobile-container {
+        max-width: 900px;
+        width: 90%;
+        height: 600px;
+        max-height: 600px;
+        flex-direction: row; /* Coloca o banner e o formulário lado a lado */
+        border-radius: 20px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        overflow: hidden;
+    }
+
+    .top-banner {
+        width: 45%;
+        height: 100%;
+        background-color: #c7d2fe; /* Azul claro do design */
+    }
+
+    .logo-img {
+        width: 80%;
+        max-width: 220px;
+        margin-bottom: 0;
+    }
+
+    .form-card {
+        width: 55%;
+        height: 100%;
+        flex: unset;
+        border-radius: 0; /* Remove os cantos arredondados de mobile */
+        margin-top: 0;
+        background-color: #F5F4EE; /* Tom creme exato do design de referência */
+        padding: 3rem 2.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        box-shadow: none;
+        overflow-y: auto;
+    }
+}
