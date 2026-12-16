@@ -80,6 +80,8 @@ def home(request):
 def gestores(request):
     gestores = PersonelProfile.objects.filter(user__role=UserRole.MANAGER).select_related('user')
     manager_filter = PersonnelFilter(request.GET, queryset=gestores, user=request.user)
+    qrcode_link = request.session.pop("qrcode_link", None)
+    qrcode_img = generate_qrcode(qrcode_link) if qrcode_link else None
 
     context = {
     'gestores': PersonelProfile.objects.filter(user__role=UserRole.MANAGER),
@@ -88,6 +90,8 @@ def gestores(request):
     'gestores': manager_filter.qs,
     'filter': manager_filter,
     'gestores_inativos': User.objects.filter(role = UserRole.MANAGER,is_active=False).count(),
+    'qrcode_img': qrcode_img,
+    'qrcode_link': qrcode_link,
     }
 
     return render(request,'admin/gestores.html',context)
@@ -921,11 +925,10 @@ def invite_manager(request):
                 request=request
             )
 
-            print(link)
-
             if link:
+                request.session['qrcode_link'] = link
                 messages.success(request, f'Convite enviado com sucesso para {email}.')
-                return redirect("management:home")
+                return redirect("management:gestores")
             else:
                 messages.error(request, f"Não foi possível enviar o convite para {email}.")
     else:

@@ -94,4 +94,12 @@
         </section>
         {% include "partials/_filter.html" %}
     </div>
+    {% if qrcode_link %}
+        {% include "partials/_qrcode_popup.html" %}
+    {% endif %}
 {% endblock main_content %}
+
+{% block extra_js %}
+    {{ block.super }}
+    <script src="{% static "js/script_qrcode_popup.js" %}"></script>
+{% endblock extra_js %}
