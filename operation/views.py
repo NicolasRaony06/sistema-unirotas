@@ -309,8 +309,7 @@ def definir_moderador(request, usuario_viagem_id):
 def lista_linhas(request, indice=0):
     dia = Linha.dias_da_semana[timezone.localtime().weekday()]
     linhas = list(Linha.objects.filter(instituicoes_ofertadas=request.user.student_profile.institution,
-        dias_ofertados__contains=dia[0], horario_fim__gte = timezone.localtime()).order_by('horario_inicio'))
-
+        dias_ofertados__contains=dia[0], horario_fim__gte = timezone.localtime(), city=request.user.student_profile.city).order_by('horario_inicio'))
     if not linhas:
         return render(request, 'lista_linhas.html', {'linha': None})
 
@@ -370,7 +369,9 @@ def index_aluno(request):
     if id_linha:
         linha_selecionada = Linha.objects.filter(pk=id_linha).first()
     else:
-        linha_selecionada = Linha.objects.all().first()
+        dia = Linha.dias_da_semana[timezone.localtime().weekday()]
+        linha_selecionada = Linha.objects.filter(instituicoes_ofertadas=request.user.student_profile.institution,
+        dias_ofertados__contains=dia[0], horario_fim__gte = timezone.localtime(), city=request.user.student_profile.city).order_by('horario_inicio').first()
 
     onibus = None
     if linha_selecionada:
